@@ -114,7 +114,7 @@ fun PrivateFolderOverlay(
     val context = LocalContext.current
     val activity = remember(context) { HdrImageUtils.findActivity(context) }
 
-    // Prevent screenshots & recent-apps thumbnail leaks while Locked Folder is displayed
+    // Blokowanie zrzutów ekranu i podglądu w ostatnich aplikacjach, gdy otwarty jest folder prywatny
     DisposableEffect(activity) {
         val window = activity?.window
         window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
@@ -170,17 +170,17 @@ fun PrivateFolderOverlay(
                         }
 
                         override fun onAuthenticationFailed() {
-                            authError = "Authentication did not match. Try again."
+                            authError = "Uwierzytelnianie nie powiodło się. Spróbuj ponownie."
                         }
                     }
                 )
                 val promptInfo = BiometricPrompt.PromptInfo.Builder()
                     .setTitle(context.getString(R.string.private_vault_title))
-                    .setSubtitle("Verify identity to access private photos & videos")
+                    .setSubtitle("Potwierdź tożsamość, aby otworzyć prywatne zdjęcia i filmy")
                     .setAllowedAuthenticators(authenticators)
                     .build()
                 runCatching { prompt.authenticate(promptInfo) }.onFailure {
-                    authError = "Unable to open system lock prompt. Set or use an app PIN."
+                    authError = "Nie udało się otworzyć blokady systemowej. Ustaw lub wpisz PIN aplikacji."
                 }
             }
         }
@@ -238,7 +238,7 @@ fun PrivateFolderOverlay(
                             Column {
                                 Text(
                                     text = if (isSelectionMode) {
-                                        "${selectedIds.size} selected"
+                                        "Zaznaczono: ${selectedIds.size}"
                                     } else {
                                         stringResource(R.string.private_vault_title)
                                     },
@@ -247,7 +247,7 @@ fun PrivateFolderOverlay(
                                 if (isUnlocked && !isSelectionMode && vaultItems.isNotEmpty()) {
                                     val totalBytes = remember(vaultItems) { vaultItems.sumOf { it.sizeBytes } }
                                     Text(
-                                        text = "${vaultItems.size} private item${if (vaultItems.size == 1) "" else "s"} • ${Formatters.formatFileSize(totalBytes)}",
+                                        text = "Prywatne elementy: ${vaultItems.size} • ${Formatters.formatFileSize(totalBytes)}",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -337,7 +337,7 @@ fun PrivateFolderOverlay(
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Restore")
+                                Text("Przywróć")
                             }
                             OutlinedButton(
                                 onClick = { pendingDeleteConfirm = selectedItems },
@@ -353,7 +353,7 @@ fun PrivateFolderOverlay(
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Delete")
+                                Text("Usuń")
                             }
                         }
                     }
@@ -370,7 +370,7 @@ fun PrivateFolderOverlay(
                     onVerifyPin = { pin ->
                         val ok = onVerifyPin(pin)
                         if (!ok) {
-                            authError = "Incorrect PIN. Please try again."
+                            authError = "Nieprawidłowy PIN. Spróbuj ponownie."
                         } else {
                             authError = null
                         }
@@ -445,7 +445,7 @@ fun PrivateFolderOverlay(
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("Add Private Photos & Videos")
+                                Text("Dodaj prywatne zdjęcia i filmy")
                             }
                         }
                     }
@@ -535,7 +535,7 @@ fun PrivateFolderOverlay(
                                     )
                                     Icon(
                                         imageVector = Icons.Filled.CheckCircle,
-                                        contentDescription = "Selected",
+                                        contentDescription = "Zaznaczono",
                                         tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier
                                             .align(Alignment.TopEnd)
@@ -589,10 +589,10 @@ fun PrivateFolderOverlay(
                 )
             },
             title = {
-                Text("Delete ${toDelete.size} private item(s) permanently?")
+                Text("Usunąć trwale prywatne elementy (${toDelete.size})?")
             },
             text = {
-                Text("Private items deleted from Locked Folder cannot be recovered.")
+                Text("Prywatnych elementów usuniętych z folderu zablokowanego nie można odzyskać.")
             },
             confirmButton = {
                 Button(
@@ -690,9 +690,9 @@ private fun VaultLockGateScreen(
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = if (needsInitialSetup) {
-                        "Your device has no screen lock configured. Create a 4–8 digit PIN to protect your Locked Folder."
+                        "Urządzenie nie ma skonfigurowanej blokady ekranu. Utwórz kod PIN (4–8 cyfr), aby chronić folder zablokowany."
                     } else if (itemCount > 0) {
-                        "$itemCount private item${if (itemCount == 1) "" else "s"} protected"
+                        "Chronione prywatne elementy: $itemCount"
                     } else {
                         stringResource(R.string.private_vault_desc)
                     },
@@ -723,7 +723,7 @@ private fun VaultLockGateScreen(
                                 localError = null
                             }
                         },
-                        label = { Text(if (needsInitialSetup) "New PIN (4–8 digits)" else "Enter Vault PIN") },
+                        label = { Text(if (needsInitialSetup) "Nowy PIN (4–8 cyfr)" else "Wpisz PIN sejfu") },
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
@@ -742,7 +742,7 @@ private fun VaultLockGateScreen(
                                     localError = null
                                 }
                             },
-                            label = { Text("Confirm PIN") },
+                            label = { Text("Potwierdź PIN") },
                             singleLine = true,
                             visualTransformation = PasswordVisualTransformation(),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
@@ -755,13 +755,13 @@ private fun VaultLockGateScreen(
                         onClick = {
                             if (needsInitialSetup) {
                                 when {
-                                    pinInput.length < 4 -> localError = "PIN must be at least 4 digits"
-                                    pinInput != confirmPinInput -> localError = "PINs do not match"
+                                    pinInput.length < 4 -> localError = "PIN musi mieć co najmniej 4 cyfry"
+                                    pinInput != confirmPinInput -> localError = "Kody PIN nie są takie same"
                                     else -> onCreatePin(pinInput)
                                 }
                             } else {
                                 if (pinInput.length < 4) {
-                                    localError = "Enter your 4–8 digit PIN"
+                                    localError = "Wpisz kod PIN (4–8 cyfr)"
                                 } else {
                                     onVerifyPin(pinInput)
                                 }
@@ -779,7 +779,7 @@ private fun VaultLockGateScreen(
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(if (needsInitialSetup) "Set PIN & Open" else stringResource(R.string.vault_unlock_pin))
+                        Text(if (needsInitialSetup) "Ustaw PIN i otwórz" else stringResource(R.string.vault_unlock_pin))
                     }
                 }
 
@@ -845,9 +845,9 @@ private fun VaultPinSetupDialog(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
                     text = if (canUseDeviceAuth) {
-                        "Set an optional 4–8 digit App PIN, or leave unset to rely solely on device biometrics / screen lock."
+                        "Ustaw opcjonalny PIN aplikacji (4–8 cyfr) lub pozostaw puste, aby korzystać wyłącznie z biometrii / blokady ekranu."
                     } else {
-                        "Choose a 4–8 digit PIN to protect your Locked Folder."
+                        "Wybierz kod PIN (4–8 cyfr), aby chronić folder zablokowany."
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -855,7 +855,7 @@ private fun VaultPinSetupDialog(
                 OutlinedTextField(
                     value = pin,
                     onValueChange = { if (it.length <= 8 && it.all(Char::isDigit)) pin = it },
-                    label = { Text("PIN (4–8 digits)") },
+                    label = { Text("PIN (4–8 cyfr)") },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
@@ -864,7 +864,7 @@ private fun VaultPinSetupDialog(
                 OutlinedTextField(
                     value = confirm,
                     onValueChange = { if (it.length <= 8 && it.all(Char::isDigit)) confirm = it },
-                    label = { Text("Confirm PIN") },
+                    label = { Text("Potwierdź PIN") },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
@@ -879,7 +879,7 @@ private fun VaultPinSetupDialog(
                 }
                 if (hasExistingPin && canUseDeviceAuth) {
                     TextButton(onClick = onRemovePin) {
-                        Text("Remove custom PIN (use device lock only)")
+                        Text("Usuń własny PIN (używaj tylko blokady urządzenia)")
                     }
                 }
             }
@@ -888,13 +888,13 @@ private fun VaultPinSetupDialog(
             Button(
                 onClick = {
                     when {
-                        pin.length < 4 -> error = "PIN must be at least 4 digits"
-                        pin != confirm -> error = "PINs do not match"
+                        pin.length < 4 -> error = "PIN musi mieć co najmniej 4 cyfry"
+                        pin != confirm -> error = "Kody PIN nie są takie same"
                         else -> onSavePin(pin)
                     }
                 }
             ) {
-                Text("Save PIN")
+                Text("Zapisz PIN")
             }
         },
         dismissButton = {
