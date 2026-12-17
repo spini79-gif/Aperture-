@@ -121,7 +121,7 @@ object GooglePhotosBridge {
     fun persistOrMaterializeUri(context: Context, uri: Uri): String? {
         val resolver = context.contentResolver
 
-        // Try persistable read grant first when it is a durable system/SAF/MediaPicker URI
+        // Najpierw spróbuj utrwalić uprawnienie odczytu, jeśli to trwałe URI systemowe/SAF/MediaPicker
         val isPhotosProvider = uri.authority.orEmpty()
             .lowercase(Locale.US)
             .contains("com.google.android.apps.photos")
@@ -132,12 +132,12 @@ object GooglePhotosBridge {
                 true
             }.getOrDefault(false)
             if (persisted) {
-                AppLogger.d(AppLogCategory.GOOGLE_PHOTOS, TAG, "Persisted cloud media URI permission")
+                AppLogger.d(AppLogCategory.GOOGLE_PHOTOS, TAG, "Utrwalono uprawnienie do URI multimediów w chmurze")
                 return uri.toString()
             }
         }
 
-        // Materialize a durable local copy in filesDir/google_photos/ for transient Google Photos grants
+        // Zapisz trwałą kopię lokalną w filesDir/google_photos/ dla tymczasowych uprawnień ze Zdjęć Google
         return runCatching {
             var displayName: String? = null
             var reportedSize = 0L
@@ -191,11 +191,11 @@ object GooglePhotosBridge {
             AppLogger.i(
                 AppLogCategory.GOOGLE_PHOTOS,
                 TAG,
-                "Materialized Google Photos item locally (${destFile.length()} bytes)"
+                "Zapisano lokalnie element ze Zdjęć Google (${destFile.length()} B)"
             )
             providerUri.toString()
         }.onFailure { err ->
-            AppLogger.e(AppLogCategory.GOOGLE_PHOTOS, TAG, "Failed to import Google Photos media item", err)
+            AppLogger.e(AppLogCategory.GOOGLE_PHOTOS, TAG, "Nie udało się zaimportować elementu ze Zdjęć Google", err)
         }.getOrNull()
     }
 
@@ -222,7 +222,7 @@ object GooglePhotosBridge {
                 destFile
             ).toString()
         }.onFailure { err ->
-            AppLogger.e(AppLogCategory.GOOGLE_PHOTOS, TAG, "Failed restoring materialized Google Photos file", err)
+            AppLogger.e(AppLogCategory.GOOGLE_PHOTOS, TAG, "Nie udało się przywrócić zapisanego pliku ze Zdjęć Google", err)
         }.getOrNull()
     }
 
@@ -232,8 +232,8 @@ object GooglePhotosBridge {
         val directRes = tryLaunchExportIntent(context, photos)
         if (directRes > 0) return directRes
 
-        // Large multi-hundred item batches can exceed Android's 1MB Binder transaction limit
-        // when sending hundreds of SAF document URIs in one Intent. Retry with a safe chunk size.
+        // Duże paczki (setki elementów) mogą przekroczyć limit 1 MB transakcji Binder w Androidzie
+        // przy wysyłaniu wielu URI SAF w jednym Intent. Ponów próbę z bezpieczną porcją.
         if (photos.size > 150) {
             val capped = photos.take(150)
             val chunkRes = tryLaunchExportIntent(context, capped)
@@ -241,7 +241,7 @@ object GooglePhotosBridge {
                 AppLogger.i(
                     AppLogCategory.GOOGLE_PHOTOS,
                     TAG,
-                    "Exported chunk of $chunkRes/${photos.size} items to fit Binder transaction limit"
+                    "Wyeksportowano porcję $chunkRes/${photos.size} elementów (limit transakcji Binder)"
                 )
                 return chunkRes
             }
@@ -276,7 +276,7 @@ object GooglePhotosBridge {
             else -> "image/*"
         }
 
-        val clipData = ClipData.newRawUri("Export to Google Photos", shareUris.first()).apply {
+        val clipData = ClipData.newRawUri("Eksportuj do Zdjęć Google", shareUris.first()).apply {
             for (i in 1 until shareUris.size) {
                 addItem(ClipData.Item(shareUris[i]))
             }
@@ -308,14 +308,14 @@ object GooglePhotosBridge {
                 AppLogger.i(
                     AppLogCategory.GOOGLE_PHOTOS,
                     TAG,
-                    "Exported ${shareUris.size} item(s) to Google Photos (${baseIntent.action})"
+                    "Wyeksportowano elementy (${shareUris.size}) do Zdjęć Google (${baseIntent.action})"
                 )
                 shareUris.size
             }.onFailure { err ->
                 AppLogger.w(
                     AppLogCategory.GOOGLE_PHOTOS,
                     TAG,
-                    "Direct Google Photos share fell back (${err.javaClass.simpleName}): ${err.message}"
+                    "Bezpośrednie udostępnianie do Zdjęć Google użyło trybu zapasowego (${err.javaClass.simpleName}): ${err.message}"
                 )
             }
             val count = directAttempt.getOrDefault(0)
@@ -323,7 +323,7 @@ object GooglePhotosBridge {
             if (isBinderSizeFailure(directAttempt.exceptionOrNull())) return 0
         }
 
-        val chooserIntent = Intent.createChooser(baseIntent, "Export to Google Photos")
+        val chooserIntent = Intent.createChooser(baseIntent, "Eksportuj do Zdjęć Google")
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             .withSafeStartFlags(context)
 
@@ -332,11 +332,11 @@ object GooglePhotosBridge {
             AppLogger.i(
                 AppLogCategory.GOOGLE_PHOTOS,
                 TAG,
-                "Opened chooser to export ${shareUris.size} item(s) to Google Photos"
+                "Otwarto okno wyboru do eksportu elementów (${shareUris.size}) do Zdjęć Google"
             )
             shareUris.size
         }.onFailure { err ->
-            AppLogger.e(AppLogCategory.GOOGLE_PHOTOS, TAG, "Failed to export media to Google Photos", err)
+            AppLogger.e(AppLogCategory.GOOGLE_PHOTOS, TAG, "Nie udało się wyeksportować multimediów do Zdjęć Google", err)
         }.getOrDefault(0)
     }
 
@@ -356,10 +356,10 @@ object GooglePhotosBridge {
         launchIntent.withSafeStartFlags(context)
         return runCatching {
             context.startActivity(launchIntent)
-            AppLogger.i(AppLogCategory.GOOGLE_PHOTOS, TAG, "Launched Google Photos app")
+            AppLogger.i(AppLogCategory.GOOGLE_PHOTOS, TAG, "Uruchomiono aplikację Zdjęcia Google")
             true
         }.onFailure { err ->
-            AppLogger.e(AppLogCategory.GOOGLE_PHOTOS, TAG, "Failed to launch Google Photos app", err)
+            AppLogger.e(AppLogCategory.GOOGLE_PHOTOS, TAG, "Nie udało się uruchomić aplikacji Zdjęcia Google", err)
         }.getOrDefault(false)
     }
 
@@ -402,7 +402,7 @@ object GooglePhotosBridge {
             withSafeStartFlags(context)
         }
         if (runCatching { context.startActivity(viewIntent); true }.getOrDefault(false)) {
-            AppLogger.i(AppLogCategory.GOOGLE_PHOTOS, TAG, "Opened media item in Google Photos (ACTION_VIEW)")
+            AppLogger.i(AppLogCategory.GOOGLE_PHOTOS, TAG, "Otwarto element w Zdjęciach Google (ACTION_VIEW)")
             return true
         }
 
@@ -414,7 +414,7 @@ object GooglePhotosBridge {
             withSafeStartFlags(context)
         }
         if (runCatching { context.startActivity(sendIntent); true }.getOrDefault(false)) {
-            AppLogger.i(AppLogCategory.GOOGLE_PHOTOS, TAG, "Sent media item to Google Photos (ACTION_SEND)")
+            AppLogger.i(AppLogCategory.GOOGLE_PHOTOS, TAG, "Wysłano element do Zdjęć Google (ACTION_SEND)")
             return true
         }
 
@@ -422,14 +422,14 @@ object GooglePhotosBridge {
             setDataAndType(targetUri, mime)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        val chooserIntent = Intent.createChooser(genericView, "Open in Google Photos")
+        val chooserIntent = Intent.createChooser(genericView, "Otwórz w Zdjęciach Google")
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             .withSafeStartFlags(context)
         return runCatching {
             context.startActivity(chooserIntent)
             true
         }.onFailure { err ->
-            AppLogger.e(AppLogCategory.GOOGLE_PHOTOS, TAG, "Failed to open photo in Google Photos", err)
+            AppLogger.e(AppLogCategory.GOOGLE_PHOTOS, TAG, "Nie udało się otworzyć zdjęcia w Zdjęciach Google", err)
         }.getOrDefault(false)
     }
 
