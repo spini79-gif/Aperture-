@@ -195,10 +195,10 @@ fun ThemeCustomizerOverlay(
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // Live Miniature Preview Card reflecting MaterialTheme dynamically
+                // Miniaturowa karta podglądu na żywo odzwierciedlająca MaterialTheme
                 ThemeLivePreviewCard(themeConfig = themeConfig)
 
-                // Curated 5 Popular Themes one-tap selector
+                // Wybór jednego z 5 popularnych motywów jednym dotknięciem
                 ThemeOptionCard(
                     title = stringResource(R.string.popular_themes_title),
                     icon = Icons.Filled.Palette
@@ -213,7 +213,7 @@ fun ThemeCustomizerOverlay(
                     )
                 }
 
-                // 1. Theme Mode (System / Light / Dark)
+                // 1. Tryb motywu (Systemowy / Jasny / Ciemny)
                 ThemeOptionCard(
                     title = stringResource(R.string.theme_mode_title),
                     icon = Icons.Filled.BrightnessAuto
@@ -226,7 +226,7 @@ fun ThemeCustomizerOverlay(
                     )
                 }
 
-                // 2. Accent Palette & Full Custom Color Picker
+                // 2. Paleta akcentów i pełny wybór własnego koloru
                 ThemeOptionCard(
                     title = stringResource(R.string.theme_palette_title),
                     icon = Icons.Filled.Palette
@@ -283,7 +283,7 @@ fun ThemeCustomizerOverlay(
 
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    // Curated quick custom swatches
+                    // Wybrane szybkie próbki własnych kolorów
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier
@@ -328,9 +328,9 @@ fun ThemeCustomizerOverlay(
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    // Rainbow Hue Slider
+                    // Tęczowy suwak odcienia (Hue)
                     Text(
-                        text = "Hue (${hue.toInt()}°)",
+                        text = "Odcień (${hue.toInt()}°)",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -370,9 +370,9 @@ fun ThemeCustomizerOverlay(
                         modifier = Modifier.testTag("theme_hue_slider")
                     )
 
-                    // Saturation Slider
+                    // Suwak nasycenia
                     Text(
-                        text = "Vividness (${(saturation * 100).toInt()}%)",
+                        text = "Nasycenie (${(saturation * 100).toInt()}%)",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -386,9 +386,9 @@ fun ThemeCustomizerOverlay(
                         modifier = Modifier.testTag("theme_saturation_slider")
                     )
 
-                    // Lightness Slider
+                    // Suwak jasności tonu
                     Text(
-                        text = "Tone brightness (${(lightness * 100).toInt()}%)",
+                        text = "Jasność tonu (${(lightness * 100).toInt()}%)",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -402,7 +402,7 @@ fun ThemeCustomizerOverlay(
                         modifier = Modifier.testTag("theme_lightness_slider")
                     )
 
-                    // Hex Color Code input
+                    // Pole kodu koloru Hex
                     OutlinedTextField(
                         value = hexInput,
                         onValueChange = { next ->
@@ -418,15 +418,14 @@ fun ThemeCustomizerOverlay(
                                 )
                             }
                         },
-                        label = { Text("Hex color (#RRGGBB)") },
+                        label = { Text("Kolor Hex (#RRGGBB)") },
                         singleLine = true,
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("theme_hex_input")
                     )
                 }
-
-                // 3. Dark Surface Style & Surface Tint
+                // 3. Styl ciemnych powierzchni i odcień tła
                 ThemeOptionCard(
                     title = stringResource(R.string.theme_dark_surface_title),
                     icon = Icons.Filled.Tonality
@@ -491,7 +490,7 @@ fun ThemeCustomizerOverlay(
                     }
                 }
 
-                // 4. Corner Roundness
+                // 4. Zaokrąglenie narożników
                 ThemeOptionCard(
                     title = stringResource(R.string.theme_corner_style_title),
                     icon = Icons.Filled.RoundedCorner
@@ -539,7 +538,7 @@ fun ThemeCustomizerOverlay(
                     }
                 }
 
-                // 5. Typography Size
+                // 5. Rozmiar typografii
                 ThemeOptionCard(
                     title = stringResource(R.string.theme_font_scale_title),
                     icon = Icons.Filled.TextFields
@@ -744,7 +743,7 @@ private fun ThemeLivePreviewCard(themeConfig: AppThemeConfig) {
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
-                    text = "Aperture Preview",
+                    text = "Podgląd Aperture",
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -806,7 +805,7 @@ private fun ThemeLivePreviewCard(themeConfig: AppThemeConfig) {
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = "Photos",
+                                text = "Zdjęcia",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
@@ -830,7 +829,7 @@ private fun ThemeLivePreviewCard(themeConfig: AppThemeConfig) {
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = "Lock",
+                                text = "Blokada",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
