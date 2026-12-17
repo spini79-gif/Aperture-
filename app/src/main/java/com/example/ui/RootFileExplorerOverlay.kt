@@ -125,9 +125,9 @@ private data class RootQuickShortcut(
 )
 
 private val ROOT_SHORTCUTS = listOf(
-    RootQuickShortcut("Storage", "/storage/emulated/0"),
+    RootQuickShortcut("Pamięć", "/storage/emulated/0"),
     RootQuickShortcut("DCIM", "/storage/emulated/0/DCIM"),
-    RootQuickShortcut("Pictures", "/storage/emulated/0/Pictures"),
+    RootQuickShortcut("Obrazy", "/storage/emulated/0/Pictures"),
     RootQuickShortcut("Root /", "/"),
     RootQuickShortcut("System", "/system"),
     RootQuickShortcut("Temp", "/data/local/tmp")
@@ -186,7 +186,7 @@ fun RootFileExplorerOverlay(
             errorMessage = null
         }.onFailure { err ->
             entries = emptyList()
-            errorMessage = err.message ?: "Unable to read directory"
+            errorMessage = err.message ?: "Nie udało się odczytać katalogu"
         }
         isLoading = false
     }
@@ -255,7 +255,7 @@ fun RootFileExplorerOverlay(
                                 }
                             ) {
                                 Text(
-                                    text = if (rootStatus.isGranted) "uid=0" else "Standard",
+                                    text = if (rootStatus.isGranted) "uid=0" else "Standardowy",
                                     style = MaterialTheme.typography.labelSmall.copy(
                                         fontFamily = FontFamily.Monospace,
                                         fontWeight = FontWeight.SemiBold
@@ -317,7 +317,7 @@ fun RootFileExplorerOverlay(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            // Root status banner when su is not yet granted
+            // Baner stanu roota, gdy uprawnienie su nie zostało jeszcze przyznane
             AnimatedVisibility(visible = !rootStatus.isGranted) {
                 Surface(
                     shape = RoundedCornerShape(16.dp),
@@ -363,7 +363,7 @@ fun RootFileExplorerOverlay(
                             modifier = Modifier.testTag("root_explorer_retry_root_button")
                         ) {
                             Text(
-                                text = if (rootStatus.status == RootAccessStatus.CHECKING) "Checking…" else "Check Root",
+                                text = if (rootStatus.status == RootAccessStatus.CHECKING) "Sprawdzanie…" else "Sprawdź roota",
                                 style = MaterialTheme.typography.labelMedium
                             )
                         }
@@ -371,7 +371,7 @@ fun RootFileExplorerOverlay(
                 }
             }
 
-            // Quick jump chips
+            // Pasek szybkich skrótów
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -387,7 +387,7 @@ fun RootFileExplorerOverlay(
                 }
             }
 
-            // Breadcrumb bar + Up button
+            // Pasek ścieżki (okruszki) + przycisk W górę
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -450,7 +450,7 @@ fun RootFileExplorerOverlay(
                 }
             }
 
-            // Filter bar
+            // Pasek filtrowania
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
@@ -480,7 +480,7 @@ fun RootFileExplorerOverlay(
                     .testTag("root_explorer_search_input")
             )
 
-            // Active Copy / Move clipboard banner
+            // Baner aktywnego schowka Kopiuj / Przenieś
             AnimatedVisibility(
                 visible = clipboardItem != null,
                 enter = expandVertically() + fadeIn(),
@@ -511,9 +511,9 @@ fun RootFileExplorerOverlay(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = if (clip.operation == RootClipboardOp.COPY) {
-                                        "Copy: ${clip.entry.name}"
+                                        "Kopiuj: ${clip.entry.name}"
                                     } else {
-                                        "Move: ${clip.entry.name}"
+                                        "Przenieś: ${clip.entry.name}"
                                     },
                                     style = MaterialTheme.typography.labelLarge,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -521,7 +521,7 @@ fun RootFileExplorerOverlay(
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
-                                    text = "Navigate to destination and tap Paste here",
+                                    text = "Przejdź do folderu docelowego i dotknij Wklej tutaj",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
                                 )
@@ -589,7 +589,7 @@ fun RootFileExplorerOverlay(
                                 modifier = Modifier.size(40.dp)
                             )
                             Text(
-                                text = errorMessage ?: "Unable to access directory",
+                                text = errorMessage ?: "Brak dostępu do katalogu",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -603,7 +603,7 @@ fun RootFileExplorerOverlay(
                                     onClick = { currentPath = RootFileManager.DEFAULT_START_PATH },
                                     shape = RoundedCornerShape(50)
                                 ) {
-                                    Text("Go to Storage")
+                                    Text("Przejdź do pamięci")
                                 }
                             }
                         }
@@ -619,9 +619,9 @@ fun RootFileExplorerOverlay(
                     ) {
                         Text(
                             text = if (searchQuery.isNotBlank()) {
-                                "No files match \"$searchQuery\""
+                                "Brak plików pasujących do „$searchQuery”"
                             } else {
-                                "Empty directory"
+                                "Pusty katalog"
                             },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -657,8 +657,7 @@ fun RootFileExplorerOverlay(
             }
         }
     }
-
-    // Per-item Root Actions Sheet
+    // Arkusz akcji roota dla pojedynczego elementu
     val sheetEntry = selectedEntryForSheet
     if (sheetEntry != null) {
         val isProtected = RootShellSanitizer.isProtectedSystemPath(sheetEntry.path)
@@ -695,8 +694,8 @@ fun RootFileExplorerOverlay(
 
                 RootSheetActionRow(
                     icon = Icons.Filled.ContentCopy,
-                    title = "Copy",
-                    subtitle = "Copy item to clipboard and paste into any folder",
+                    title = "Kopiuj",
+                    subtitle = "Skopiuj element do schowka i wklej w dowolnym folderze",
                     enabled = rootStatus.isGranted,
                     testTag = "root_action_copy",
                     onClick = {
@@ -706,8 +705,8 @@ fun RootFileExplorerOverlay(
                 )
                 RootSheetActionRow(
                     icon = Icons.AutoMirrored.Filled.DriveFileMove,
-                    title = "Move / Cut",
-                    subtitle = if (isProtected) "Protected system path" else "Move item directly to another folder",
+                    title = "Przenieś / Wytnij",
+                    subtitle = if (isProtected) "Chroniona ścieżka systemowa" else "Przenieś element bezpośrednio do innego folderu",
                     enabled = rootStatus.isGranted && !isProtected,
                     testTag = "root_action_move",
                     onClick = {
@@ -718,7 +717,7 @@ fun RootFileExplorerOverlay(
                 RootSheetActionRow(
                     icon = Icons.Filled.DriveFileRenameOutline,
                     title = stringResource(R.string.action_rename),
-                    subtitle = if (isProtected) "Protected system path" else "Rename this ${if (sheetEntry.isDirectory) "folder" else "file"}",
+                    subtitle = if (isProtected) "Chroniona ścieżka systemowa" else "Zmień nazwę (${if (sheetEntry.isDirectory) "folder" else "plik"})",
                     enabled = rootStatus.isGranted && !isProtected,
                     testTag = "root_action_rename",
                     onClick = {
@@ -729,7 +728,7 @@ fun RootFileExplorerOverlay(
                 RootSheetActionRow(
                     icon = Icons.Filled.Security,
                     title = stringResource(R.string.root_fm_chmod_title),
-                    subtitle = "Change Unix owner/group/other permissions (${sheetEntry.octalMode})",
+                    subtitle = "Zmień uprawnienia Uniksa właściciel/grupa/inni (${sheetEntry.octalMode})",
                     enabled = rootStatus.isGranted,
                     testTag = "root_action_chmod",
                     onClick = {
@@ -740,7 +739,7 @@ fun RootFileExplorerOverlay(
                 RootSheetActionRow(
                     icon = Icons.Filled.Info,
                     title = stringResource(R.string.root_fm_properties_title),
-                    subtitle = "Inspect full stat metadata and SELinux attributes",
+                    subtitle = "Sprawdź pełne metadane stat i atrybuty SELinux",
                     enabled = rootStatus.isGranted,
                     testTag = "root_action_properties",
                     onClick = {
@@ -754,7 +753,7 @@ fun RootFileExplorerOverlay(
                 RootSheetActionRow(
                     icon = Icons.Filled.DeleteForever,
                     title = stringResource(R.string.action_delete_permanently_short),
-                    subtitle = if (isProtected) "Protected system path cannot be deleted" else "Remove permanently via root",
+                    subtitle = if (isProtected) "Chronionej ścieżki systemowej nie można usunąć" else "Usuń trwale z uprawnieniami roota",
                     enabled = rootStatus.isGranted && !isProtected,
                     destructive = true,
                     testTag = "root_action_delete",
@@ -767,7 +766,7 @@ fun RootFileExplorerOverlay(
         }
     }
 
-    // Create Folder Dialog
+    // Okno tworzenia folderu
     if (showCreateFolderDialog) {
         var folderName by remember { mutableStateOf("") }
         val isValid = RootShellSanitizer.validateEntryName(folderName) != null
@@ -777,7 +776,7 @@ fun RootFileExplorerOverlay(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "Create inside $currentPath",
+                        text = "Utwórz wewnątrz $currentPath",
                         style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -801,7 +800,7 @@ fun RootFileExplorerOverlay(
                     },
                     enabled = isValid
                 ) {
-                    Text("Create")
+                    Text("Utwórz")
                 }
             },
             dismissButton = {
@@ -812,7 +811,7 @@ fun RootFileExplorerOverlay(
         )
     }
 
-    // Rename Dialog
+    // Okno zmiany nazwy
     val renameEntry = entryPendingRename
     if (renameEntry != null) {
         var newName by remember(renameEntry) { mutableStateOf(renameEntry.name) }
@@ -825,7 +824,7 @@ fun RootFileExplorerOverlay(
                     value = newName,
                     onValueChange = { newName = it },
                     singleLine = true,
-                    label = { Text("New name") },
+                    label = { Text("Nowa nazwa") },
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("root_rename_entry_input")
@@ -852,7 +851,7 @@ fun RootFileExplorerOverlay(
         )
     }
 
-    // Chmod Permissions Dialog
+    // Okno uprawnień chmod
     val chmodTarget = entryPendingChmod
     if (chmodTarget != null) {
         var perms by remember(chmodTarget) { mutableStateOf(ChmodPermissions.fromOctal(chmodTarget.octalMode)) }
@@ -903,7 +902,7 @@ fun RootFileExplorerOverlay(
                     }
 
                     ChmodMatrixRow(
-                        label = "Owner",
+                        label = "Właść.",
                         read = perms.ownerRead,
                         write = perms.ownerWrite,
                         exec = perms.ownerExec,
@@ -912,7 +911,7 @@ fun RootFileExplorerOverlay(
                         onExec = { perms = perms.copy(ownerExec = it) }
                     )
                     ChmodMatrixRow(
-                        label = "Group",
+                        label = "Grupa",
                         read = perms.groupRead,
                         write = perms.groupWrite,
                         exec = perms.groupExec,
@@ -921,7 +920,7 @@ fun RootFileExplorerOverlay(
                         onExec = { perms = perms.copy(groupExec = it) }
                     )
                     ChmodMatrixRow(
-                        label = "Other",
+                        label = "Inni",
                         read = perms.otherRead,
                         write = perms.otherWrite,
                         exec = perms.otherExec,
@@ -946,7 +945,7 @@ fun RootFileExplorerOverlay(
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Apply")
+                    Text("Zastosuj")
                 }
             },
             dismissButton = {
@@ -957,7 +956,7 @@ fun RootFileExplorerOverlay(
         )
     }
 
-    // Delete Confirmation Dialog
+    // Okno potwierdzenia usunięcia
     val deleteTarget = entryPendingDelete
     if (deleteTarget != null) {
         AlertDialog(
@@ -965,7 +964,7 @@ fun RootFileExplorerOverlay(
             title = { Text(stringResource(R.string.root_fm_delete_title)) },
             text = {
                 Text(
-                    text = "Permanently remove \"${deleteTarget.path}\" using root? This cannot be undone."
+                    text = "Usunąć trwale „${deleteTarget.path}” z uprawnieniami roota? Tej operacji nie można cofnąć."
                 )
             },
             confirmButton = {
@@ -980,7 +979,7 @@ fun RootFileExplorerOverlay(
                         contentColor = MaterialTheme.colorScheme.onError
                     )
                 ) {
-                    Text("Delete")
+                    Text("Usuń")
                 }
             },
             dismissButton = {
@@ -991,7 +990,7 @@ fun RootFileExplorerOverlay(
         )
     }
 
-    // Properties / Stat Output Dialog
+    // Okno właściwości / wyniku polecenia stat
     val detailsPair = entryDetailsDialog
     if (detailsPair != null) {
         AlertDialog(
@@ -1096,7 +1095,7 @@ private fun RootDirectoryRow(
         ) {
             Icon(
                 imageVector = Icons.Filled.MoreVert,
-                contentDescription = "Item options",
+                contentDescription = "Opcje elementu",
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
