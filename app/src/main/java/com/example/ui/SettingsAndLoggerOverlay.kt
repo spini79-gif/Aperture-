@@ -249,175 +249,175 @@ fun SettingsAndLoggerOverlay(
             modifier = Modifier
                 .fillMaxSize()
                 .testTag("settings_logger_overlay"),
-        containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        topBar = {
-            Column {
-                TopAppBar(
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.background,
-                        titleContentColor = MaterialTheme.colorScheme.onBackground
-                    ),
-                    navigationIcon = {
-                        IconButton(
-                            onClick = onClose,
-                            modifier = Modifier.testTag("settings_back_button")
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(R.string.action_back)
+            containerColor = MaterialTheme.colorScheme.background,
+            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+            topBar = {
+                Column {
+                    TopAppBar(
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = MaterialTheme.colorScheme.background,
+                            titleContentColor = MaterialTheme.colorScheme.onBackground
+                        ),
+                        navigationIcon = {
+                            IconButton(
+                                onClick = onClose,
+                                modifier = Modifier.testTag("settings_back_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = stringResource(R.string.action_back)
+                                )
+                            }
+                        },
+                        title = {
+                            Text(
+                                text = stringResource(R.string.settings_title),
+                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold)
                             )
                         }
-                    },
-                    title = {
-                        Text(
-                            text = stringResource(R.string.settings_title),
-                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold)
+                    )
+
+                    PrimaryTabRow(
+                        selectedTabIndex = selectedTab,
+                        containerColor = MaterialTheme.colorScheme.background
+                    ) {
+                        Tab(
+                            selected = selectedTab == 0,
+                            onClick = { selectedTab = 0 },
+                            modifier = Modifier.testTag("settings_tab_general"),
+                            text = {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Settings,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Text(stringResource(R.string.settings_tab_general))
+                                }
+                            }
+                        )
+                        Tab(
+                            selected = selectedTab == 1,
+                            onClick = { selectedTab = 1 },
+                            modifier = Modifier.testTag("settings_tab_logs"),
+                            text = {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Terminal,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Text("${stringResource(R.string.settings_tab_logs)} (${logEntries.size})")
+                                }
+                            }
                         )
                     }
-                )
-
-                PrimaryTabRow(
-                    selectedTabIndex = selectedTab,
-                    containerColor = MaterialTheme.colorScheme.background
-                ) {
-                    Tab(
-                        selected = selectedTab == 0,
-                        onClick = { selectedTab = 0 },
-                        modifier = Modifier.testTag("settings_tab_general"),
-                        text = {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Settings,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Text(stringResource(R.string.settings_tab_general))
+                }
+            }
+        ) { innerPadding ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+                contentAlignment = Alignment.TopCenter
+            ) {
+                if (selectedTab == 0) {
+                    LoggerSettingsTab(
+                        darkTheme = darkTheme,
+                        themeConfig = themeConfig,
+                        includeSubfolders = includeSubfolders,
+                        smartQualityFilter = smartQualityFilter,
+                        filteredLowQualityCount = filteredLowQualityCount,
+                        photoCount = photoCount,
+                        videoCount = videoCount,
+                        foldersCount = foldersCount,
+                        totalSizeBytes = totalSizeBytes,
+                        hasPhoneStorageConnected = hasPhoneStorageConnected,
+                        hasDefaultCameraConnected = hasDefaultCameraConnected,
+                        mediaStorageAccess = mediaStorageAccess,
+                        scanProgress = scanProgress,
+                        connectedRoots = connectedRoots,
+                        loggerConfig = loggerConfig,
+                        isGooglePhotosInstalled = isGooglePhotosInstalled,
+                        googlePhotosCount = googlePhotosCount,
+                        trashedCount = trashedCount,
+                        vaultCount = vaultCount,
+                        duplicateExtraCount = duplicateExtraCount,
+                        googlePhotosSyncSummary = googlePhotosSyncSummary,
+                        keepHigherQualityOnGooglePhotos = keepHigherQualityOnGooglePhotos,
+                        skipDuplicatesOnGooglePhotos = skipDuplicatesOnGooglePhotos,
+                        autoSyncGooglePhotosCheck = autoSyncGooglePhotosCheck,
+                        syncStorageRetention = syncStorageRetention,
+                        totalEntries = logEntries.size,
+                        logFileSizeBytes = logFileSizeBytes,
+                        onToggleDarkTheme = onToggleDarkTheme,
+                        onUpdateThemeConfig = onUpdateThemeConfig,
+                        onOpenPopularThemes = onOpenPopularThemes,
+                        onOpenThemeCustomizer = { showThemeCustomizer = true },
+                        onToggleIncludeSubfolders = onToggleIncludeSubfolders,
+                        onToggleSmartQualityFilter = onToggleSmartQualityFilter,
+                        onToggleKeepHigherQuality = onToggleKeepHigherQuality,
+                        onToggleSkipDuplicates = onToggleSkipDuplicates,
+                        onToggleAutoSyncCheck = onToggleAutoSyncCheck,
+                        onSelectSyncStorageRetention = onSelectSyncStorageRetention,
+                        onUpdateLoggerConfig = onUpdateLoggerConfig,
+                        onOpenLiveLogs = { selectedTab = 1 },
+                        onEmitTestLog = {
+                            onEmitTestLog()
+                            scope.launch {
+                                snackbarHostState.showSnackbar("Zapisano testowy wpis diagnostyczny")
                             }
-                        }
+                        },
+                        onClearLogs = {
+                            onClearLogs()
+                            scope.launch {
+                                snackbarHostState.showSnackbar("Wyczyszczono wszystkie logi aplikacji")
+                            }
+                        },
+                        onScanPhoneStorage = onScanPhoneStorage,
+                        onOpenAppPermissions = onOpenAppPermissions,
+                        onConnectCameraFolder = onConnectCameraFolder,
+                        onAddCustomFolder = onAddCustomFolder,
+                        onImportPhotos = onImportPhotos,
+                        onRescan = onRescan,
+                        onDisconnectRoot = onDisconnectRoot,
+                        onOpenGooglePhotosSync = onOpenGooglePhotosSync,
+                        onOpenPrivateVault = onOpenPrivateVault,
+                        onOpenDuplicateCheck = onOpenDuplicateCheck,
+                        onOpenRecycleBin = onOpenRecycleBin,
+                        onImportGooglePhotos = onImportGooglePhotos,
+                        onExportToGooglePhotos = onExportToGooglePhotos,
+                        isGeneratingSamplePhotos = isGeneratingSamplePhotos,
+                        onGenerateSamplePhotos = onGenerateSamplePhotos,
+                        rootFileManagerEnabled = rootFileManagerEnabled,
+                        rootStatus = rootStatus,
+                        onToggleRootFileManager = onToggleRootFileManager,
+                        onTestRootAccess = onTestRootAccess,
+                        onOpenRootExplorer = onOpenRootExplorer,
+                        onOpenCloudMediaSettings = onOpenCloudMediaSettings,
+                        onOpenAbout = { showAboutPage = true }
                     )
-                    Tab(
-                        selected = selectedTab == 1,
-                        onClick = { selectedTab = 1 },
-                        modifier = Modifier.testTag("settings_tab_logs"),
-                        text = {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Terminal,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Text("${stringResource(R.string.settings_tab_logs)} (${logEntries.size})")
+                } else {
+                    LiveLogsTab(
+                        entries = logEntries,
+                        loggerEnabled = loggerConfig.enabled,
+                        onCopyFiltered = copyLogsToClipboard,
+                        onExportFiltered = shareExportedLogs,
+                        onClearLogs = {
+                            onClearLogs()
+                            scope.launch {
+                                snackbarHostState.showSnackbar("Wyczyszczono wszystkie logi aplikacji")
                             }
                         }
                     )
                 }
             }
-        }
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            contentAlignment = Alignment.TopCenter
-        ) {
-            if (selectedTab == 0) {
-                LoggerSettingsTab(
-                    darkTheme = darkTheme,
-                    themeConfig = themeConfig,
-                    includeSubfolders = includeSubfolders,
-                    smartQualityFilter = smartQualityFilter,
-                    filteredLowQualityCount = filteredLowQualityCount,
-                    photoCount = photoCount,
-                    videoCount = videoCount,
-                    foldersCount = foldersCount,
-                    totalSizeBytes = totalSizeBytes,
-                    hasPhoneStorageConnected = hasPhoneStorageConnected,
-                    hasDefaultCameraConnected = hasDefaultCameraConnected,
-                    mediaStorageAccess = mediaStorageAccess,
-                    scanProgress = scanProgress,
-                    connectedRoots = connectedRoots,
-                    loggerConfig = loggerConfig,
-                    isGooglePhotosInstalled = isGooglePhotosInstalled,
-                    googlePhotosCount = googlePhotosCount,
-                    trashedCount = trashedCount,
-                    vaultCount = vaultCount,
-                    duplicateExtraCount = duplicateExtraCount,
-                    googlePhotosSyncSummary = googlePhotosSyncSummary,
-                    keepHigherQualityOnGooglePhotos = keepHigherQualityOnGooglePhotos,
-                    skipDuplicatesOnGooglePhotos = skipDuplicatesOnGooglePhotos,
-                    autoSyncGooglePhotosCheck = autoSyncGooglePhotosCheck,
-                    syncStorageRetention = syncStorageRetention,
-                    totalEntries = logEntries.size,
-                    logFileSizeBytes = logFileSizeBytes,
-                    onToggleDarkTheme = onToggleDarkTheme,
-                    onUpdateThemeConfig = onUpdateThemeConfig,
-                    onOpenPopularThemes = onOpenPopularThemes,
-                    onOpenThemeCustomizer = { showThemeCustomizer = true },
-                    onToggleIncludeSubfolders = onToggleIncludeSubfolders,
-                    onToggleSmartQualityFilter = onToggleSmartQualityFilter,
-                    onToggleKeepHigherQuality = onToggleKeepHigherQuality,
-                    onToggleSkipDuplicates = onToggleSkipDuplicates,
-                    onToggleAutoSyncCheck = onToggleAutoSyncCheck,
-                    onSelectSyncStorageRetention = onSelectSyncStorageRetention,
-                    onUpdateLoggerConfig = onUpdateLoggerConfig,
-                    onOpenLiveLogs = { selectedTab = 1 },
-                    onEmitTestLog = {
-                        onEmitTestLog()
-                        scope.launch {
-                            snackbarHostState.showSnackbar("Zapisano testowy wpis diagnostyczny")
-                        }
-                    },
-                    onClearLogs = {
-                        onClearLogs()
-                        scope.launch {
-                            snackbarHostState.showSnackbar("Wyczyszczono wszystkie logi aplikacji")
-                        }
-                    },
-                    onScanPhoneStorage = onScanPhoneStorage,
-                    onOpenAppPermissions = onOpenAppPermissions,
-                    onConnectCameraFolder = onConnectCameraFolder,
-                    onAddCustomFolder = onAddCustomFolder,
-                    onImportPhotos = onImportPhotos,
-                    onRescan = onRescan,
-                    onDisconnectRoot = onDisconnectRoot,
-                    onOpenGooglePhotosSync = onOpenGooglePhotosSync,
-                    onOpenPrivateVault = onOpenPrivateVault,
-                    onOpenDuplicateCheck = onOpenDuplicateCheck,
-                    onOpenRecycleBin = onOpenRecycleBin,
-                    onImportGooglePhotos = onImportGooglePhotos,
-                    onExportToGooglePhotos = onExportToGooglePhotos,
-                    isGeneratingSamplePhotos = isGeneratingSamplePhotos,
-                    onGenerateSamplePhotos = onGenerateSamplePhotos,
-                    rootFileManagerEnabled = rootFileManagerEnabled,
-                    rootStatus = rootStatus,
-                    onToggleRootFileManager = onToggleRootFileManager,
-                    onTestRootAccess = onTestRootAccess,
-                    onOpenRootExplorer = onOpenRootExplorer,
-                    onOpenCloudMediaSettings = onOpenCloudMediaSettings,
-                    onOpenAbout = { showAboutPage = true }
-                )
-            } else {
-                LiveLogsTab(
-                    entries = logEntries,
-                    loggerEnabled = loggerConfig.enabled,
-                    onCopyFiltered = copyLogsToClipboard,
-                    onExportFiltered = shareExportedLogs,
-                    onClearLogs = {
-                        onClearLogs()
-                        scope.launch {
-                            snackbarHostState.showSnackbar("Wyczyszczono wszystkie logi aplikacji")
-                        }
-                    }
-                )
-            }
-        }
         }
 
         if (showThemeCustomizer) {
@@ -2150,3 +2150,4 @@ private fun SettingsNavigationRow(
         )
     }
 }
+
