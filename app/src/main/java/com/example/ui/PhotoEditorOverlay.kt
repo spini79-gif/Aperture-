@@ -132,10 +132,10 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 private enum class EditorTab(val label: String, val icon: ImageVector) {
-    ADJUST("Adjust", Icons.Filled.Tune),
-    FILTERS("Filters", Icons.Filled.Palette),
-    CROP("Crop", Icons.Filled.Crop),
-    MARKUP("Markup", Icons.Filled.Brush)
+    ADJUST("Dostosuj", Icons.Filled.Tune),
+    FILTERS("Filtry", Icons.Filled.Palette),
+    CROP("Przytnij", Icons.Filled.Crop),
+    MARKUP("Rysuj", Icons.Filled.Brush)
 }
 
 @Composable
@@ -1206,7 +1206,6 @@ fun PhotoEditorOverlay(
         )
     }
 }
-
 @Composable
 private fun CropOverlayGrid(
     cropRect: NormalizedCropRect,
@@ -1427,7 +1426,7 @@ private fun CropControlsPanel(
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(
-                text = "Straighten ${recipe.straightenDegrees.roundToInt()}°",
+                text = "Prostowanie ${recipe.straightenDegrees.roundToInt()}°",
                 style = MaterialTheme.typography.labelMedium,
                 color = Color.White.copy(alpha = 0.85f),
                 modifier = Modifier.width(104.dp)
@@ -1447,7 +1446,7 @@ private fun CropControlsPanel(
             ) {
                 Icon(
                     imageVector = Icons.Filled.Rotate90DegreesCw,
-                    contentDescription = "Rotate 90 degrees",
+                    contentDescription = "Obróć o 90 stopni",
                     tint = Color.White
                 )
             }
@@ -1457,7 +1456,7 @@ private fun CropControlsPanel(
             ) {
                 Icon(
                     imageVector = Icons.Filled.Flip,
-                    contentDescription = "Flip horizontally",
+                    contentDescription = "Odbij w poziomie",
                     tint = if (recipe.flipHorizontal) MaterialTheme.colorScheme.primary else Color.White
                 )
             }
@@ -1498,7 +1497,7 @@ private fun FiltersControlsPanel(
                     .padding(horizontal = 16.dp)
             ) {
                 Text(
-                    text = "Intensity ${(filterStrength * 100).roundToInt()}%",
+                    text = "Intensywność ${(filterStrength * 100).roundToInt()}%",
                     style = MaterialTheme.typography.labelMedium,
                     color = Color.White.copy(alpha = 0.85f),
                     modifier = Modifier.width(104.dp)
@@ -1675,19 +1674,19 @@ private fun MarkupControlsPanel(
                 FilterChip(
                     selected = !isHighlighter,
                     onClick = { onToggleHighlighter(false) },
-                    label = { Text("Pen") }
+                    label = { Text("Pisak") }
                 )
                 FilterChip(
                     selected = isHighlighter,
                     onClick = { onToggleHighlighter(true) },
-                    label = { Text("Marker") }
+                    label = { Text("Zakreślacz") }
                 )
             }
             TextButton(
                 onClick = onUndoStroke,
                 enabled = hasStrokes
             ) {
-                Text("Undo stroke")
+                Text("Cofnij kreskę")
             }
         }
 
