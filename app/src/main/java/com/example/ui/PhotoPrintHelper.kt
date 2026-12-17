@@ -67,12 +67,12 @@ object PhotoPrintMath {
      * Builds a clean Android print job title for single or multi-photo jobs.
      */
     fun buildPrintJobName(displayNames: List<String>): String {
-        if (displayNames.isEmpty()) return "Aperture Photos"
+        if (displayNames.isEmpty()) return "Aperture – zdjęcia"
         if (displayNames.size == 1) {
-            val base = displayNames.first().substringBeforeLast('.').ifBlank { "Photo" }
-            return "Aperture - $base"
+            val base = displayNames.first().substringBeforeLast('.').ifBlank { "Zdjęcie" }
+            return "Aperture – $base"
         }
-        return "Aperture - ${displayNames.size} photos"
+        return "Aperture – zdjęcia (${displayNames.size})"
     }
 
     /**
@@ -167,16 +167,14 @@ object PhotoPrintHelper {
     fun printPhotos(context: Context, photos: List<PhotoItem>): Boolean {
         val printablePhotos = photos.filter { !it.isVideo }
         if (printablePhotos.isEmpty()) {
-            Toast.makeText(context, "No printable photos selected", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Nie wybrano zdjęć do druku", Toast.LENGTH_SHORT).show()
             return false
         }
         val skippedVideos = photos.size - printablePhotos.size
         if (skippedVideos > 0) {
-            val photoWord = if (printablePhotos.size == 1) "photo" else "photos"
-            val videoWord = if (skippedVideos == 1) "video" else "videos"
             Toast.makeText(
                 context,
-                "Printing ${printablePhotos.size} $photoWord ($skippedVideos $videoWord skipped)",
+                "Drukowanie zdjęć: ${printablePhotos.size} (pominięto filmy: $skippedVideos)",
                 Toast.LENGTH_SHORT
             ).show()
         }
@@ -187,9 +185,9 @@ object PhotoPrintHelper {
 
         val jobTitle = PhotoPrintMath.buildPrintJobName(printablePhotos.map { it.displayName })
         val pdfFileName = if (printablePhotos.size == 1) {
-            printablePhotos.first().displayName.substringBeforeLast('.').ifBlank { "Aperture_Photo" }
+            printablePhotos.first().displayName.substringBeforeLast('.').ifBlank { "Aperture_Zdjecie" }
         } else {
-            "Aperture_${printablePhotos.size}_Photos"
+            "Aperture_${printablePhotos.size}_Zdjec"
         }
 
         val preferLandscape = PhotoPrintMath.shouldPreferLandscapeForBatch(
@@ -252,7 +250,7 @@ object PhotoPrintHelper {
             }
 
             if (photoUris.isEmpty()) {
-                callback.onLayoutFailed("No photos available for printing.")
+                callback.onLayoutFailed("Brak zdjęć dostępnych do druku.")
                 return
             }
 
@@ -274,7 +272,7 @@ object PhotoPrintHelper {
             activeJob?.cancel()
             val attrs = currentAttributes
             if (attrs == null || photoUris.isEmpty()) {
-                callback.onWriteFailed("Photos are no longer available for printing.")
+                callback.onWriteFailed("Zdjęcia nie są już dostępne do druku.")
                 return
             }
 
@@ -373,7 +371,7 @@ object PhotoPrintHelper {
                     }
 
                     if (writtenIndices.isEmpty()) {
-                        callback.onWriteFailed("Unable to load selected photos for printing.")
+                        callback.onWriteFailed("Nie udało się wczytać wybranych zdjęć do druku.")
                         return@launch
                     }
 
@@ -391,7 +389,7 @@ object PhotoPrintHelper {
                     callback.onWriteFinished(finishedRanges)
                 } catch (t: Throwable) {
                     AppLogger.e(AppLogCategory.MEDIA, "PhotoPrintHelper", "Error writing print PDF", t)
-                    callback.onWriteFailed(t.message ?: "Failed to render printable photos.")
+                    callback.onWriteFailed(t.message ?: "Nie udało się przygotować zdjęć do druku.")
                 } finally {
                     pdfDocument.close()
                 }
