@@ -429,11 +429,11 @@ class GalleryViewModel(
 
     fun onStoragePermissionsResult() {
         val access = CameraFolderScanner.getMediaStorageAccess(getApplication())
-        AppLogger.i(AppLogCategory.SCANNER, "GalleryVM", "Storage media access updated to $access")
+        AppLogger.i(AppLogCategory.SCANNER, "GalleryVM", "Zaktualizowano dostęp do pamięci: $access")
         val banner = when (access) {
-            MediaStorageAccess.FULL -> "Phone storage permission granted — scanning photos & videos"
-            MediaStorageAccess.PARTIAL -> "Limited photo access granted — scanning selected media"
-            MediaStorageAccess.NONE -> "Storage permission denied — grant access in Settings or import photos"
+            MediaStorageAccess.FULL -> "Przyznano uprawnienie do pamięci telefonu — skanowanie zdjęć i filmów"
+            MediaStorageAccess.PARTIAL -> "Przyznano ograniczony dostęp do zdjęć — skanowanie wybranych multimediów"
+            MediaStorageAccess.NONE -> "Odmowa uprawnień do pamięci — nadaj dostęp w Ustawieniach lub zaimportuj zdjęcia"
         }
         internalState.update {
             it.copy(
@@ -482,7 +482,7 @@ class GalleryViewModel(
     }
 
     fun selectDestination(destination: MainDestination) {
-        AppLogger.d(AppLogCategory.NAVIGATION, "GalleryVM", "Switched tab to ${destination.name}")
+        AppLogger.d(AppLogCategory.NAVIGATION, "GalleryVM", "Przełączono zakładkę na ${destination.name}")
         internalState.update {
             it.copy(
                 destination = destination,
@@ -501,14 +501,14 @@ class GalleryViewModel(
     fun setGridColumns(columns: Int) {
         val clamped = columns.coerceIn(0, 16)
         if (latestPreferences.gridColumns == clamped) return
-        AppLogger.d(AppLogCategory.UI, "GalleryVM", "Grid zoom updated to $clamped columns")
+        AppLogger.d(AppLogCategory.UI, "GalleryVM", "Zmieniono powiększenie siatki na $clamped kol.")
         viewModelScope.launch {
             preferencesRepository.setGridColumns(clamped)
         }
     }
 
     fun setSortOrder(order: SortOrder) {
-        AppLogger.i(AppLogCategory.UI, "GalleryVM", "Sort order changed to ${order.name}")
+        AppLogger.i(AppLogCategory.UI, "GalleryVM", "Zmieniono kolejność sortowania na ${order.name}")
         viewModelScope.launch {
             preferencesRepository.setSortOrder(order)
             if (order.usesOriginalTimestamp) {
@@ -518,21 +518,21 @@ class GalleryViewModel(
     }
 
     fun toggleIncludeSubfolders(include: Boolean) {
-        AppLogger.i(AppLogCategory.SCANNER, "GalleryVM", "Include subfolders set to $include")
+        AppLogger.i(AppLogCategory.SCANNER, "GalleryVM", "Uwzględnianie podfolderów: $include")
         viewModelScope.launch {
             preferencesRepository.setIncludeSubfolders(include)
         }
     }
 
     fun toggleSmartQualityFilter(enabled: Boolean) {
-        AppLogger.i(AppLogCategory.SCANNER, "GalleryVM", "Smart quality filter set to $enabled")
+        AppLogger.i(AppLogCategory.SCANNER, "GalleryVM", "Inteligentny filtr jakości: $enabled")
         viewModelScope.launch {
             preferencesRepository.setSmartQualityFilter(enabled)
         }
     }
 
     fun setRootFileManagerEnabled(enabled: Boolean) {
-        AppLogger.i(AppLogCategory.MEDIA, "GalleryVM", "Root file manager mode set to $enabled")
+        AppLogger.i(AppLogCategory.MEDIA, "GalleryVM", "Tryb menedżera plików root: $enabled")
         viewModelScope.launch {
             preferencesRepository.setRootFileManagerEnabled(enabled)
         }
@@ -543,9 +543,9 @@ class GalleryViewModel(
                 it.copy(
                     rootStatus = RootStatusInfo(
                         status = RootAccessStatus.UNCHECKED,
-                        detailMessage = "Root mode is off. Enable it to run file operations with superuser access."
+                        detailMessage = "Tryb roota jest wyłączony. Włącz go, aby wykonywać operacje na plikach z uprawnieniami administratora."
                     ),
-                    statusBannerMessage = "Root file manager disabled"
+                    statusBannerMessage = "Wyłączono menedżer plików root"
                 )
             }
         }
@@ -557,7 +557,7 @@ class GalleryViewModel(
                 it.copy(
                     rootStatus = it.rootStatus.copy(
                         status = RootAccessStatus.CHECKING,
-                        detailMessage = "Requesting superuser access (su)…"
+                        detailMessage = "Wysyłanie żądania dostępu administratora (su)…"
                     )
                 )
             }
@@ -567,9 +567,9 @@ class GalleryViewModel(
                     rootStatus = result,
                     statusBannerMessage = if (showBanner) {
                         when (result.status) {
-                            RootAccessStatus.GRANTED -> "Root access granted (uid=0)"
-                            RootAccessStatus.DENIED -> "Root access denied by superuser manager"
-                            RootAccessStatus.UNAVAILABLE -> "No root binary (su) detected on this device"
+                            RootAccessStatus.GRANTED -> "Przyznano dostęp root (uid=0)"
+                            RootAccessStatus.DENIED -> "Menedżer roota odrzucił żądanie dostępu"
+                            RootAccessStatus.UNAVAILABLE -> "Nie wykryto pliku binarnego su na tym urządzeniu"
                             else -> null
                         }
                     } else {
@@ -631,7 +631,6 @@ class GalleryViewModel(
     private fun isStorageMediaPath(path: String): Boolean {
         return path.startsWith("/storage/") || path.startsWith("/sdcard")
     }
-
     fun toggleDarkTheme() {
         val nextMode = if (uiState.value.themeConfig.themeMode == ThemeMode.DARK) {
             ThemeMode.LIGHT
@@ -650,7 +649,7 @@ class GalleryViewModel(
         AppLogger.d(
             AppLogCategory.UI,
             "GalleryVM",
-            "Theme updated: mode=${config.themeMode}, preset=${config.palettePreset}, corners=${config.cornerStyle}, font=${config.fontScale}"
+            "Zaktualizowano motyw: mode=${config.themeMode}, preset=${config.palettePreset}, corners=${config.cornerStyle}, font=${config.fontScale}"
         )
         viewModelScope.launch {
             preferencesRepository.setThemeConfig(config)
@@ -701,7 +700,7 @@ class GalleryViewModel(
         AppLogger.i(
             AppLogCategory.APP,
             "Diagnostics",
-            "Test log recorded: media=${state.allPhotos.size} (${state.photoOnlyCount} photos, ${state.videoCount} videos), trash=${state.trashedCount}, dupGroups=${state.duplicateGroups.size}"
+            "Zapisano testowy log: multimedia=${state.allPhotos.size} (zdjęcia: ${state.photoOnlyCount}, filmy: ${state.videoCount}), kosz=${state.trashedCount}, grupyDuplikatów=${state.duplicateGroups.size}"
         )
     }
 
@@ -709,7 +708,7 @@ class GalleryViewModel(
         AppLogger.d(
             AppLogCategory.NAVIGATION,
             "GalleryVM",
-            "Selected folder filter (scope=${if (folderPath == null) "ALL" else "SINGLE"}, switchToGallery=$switchToGallery)"
+            "Wybrano filtr folderu (zakres=${if (folderPath == null) "ALL" else "SINGLE"}, switchToGallery=$switchToGallery)"
         )
         internalState.update { state ->
             state.copy(
@@ -730,7 +729,7 @@ class GalleryViewModel(
         AppLogger.d(
             AppLogCategory.NAVIGATION,
             "GalleryVM",
-            "Opened folder with ${folderPhotoIds.size} item(s) selected"
+            "Otwarto folder z zaznaczonymi elementami: ${folderPhotoIds.size}"
         )
         internalState.update { state ->
             state.copy(
@@ -756,7 +755,7 @@ class GalleryViewModel(
         AppLogger.d(
             AppLogCategory.UI,
             "GalleryVM",
-            "Saved custom Collections order (${fullOrder.size} folders)"
+            "Zapisano własną kolejność kolekcji (foldery: ${fullOrder.size})"
         )
         viewModelScope.launch {
             preferencesRepository.setCollectionsCustomOrder(fullOrder)
@@ -764,11 +763,11 @@ class GalleryViewModel(
     }
 
     fun resetCollectionsOrder() {
-        AppLogger.d(AppLogCategory.UI, "GalleryVM", "Reset custom Collections order to default")
+        AppLogger.d(AppLogCategory.UI, "GalleryVM", "Przywrócono domyślną kolejność kolekcji")
         viewModelScope.launch {
             preferencesRepository.clearCollectionsCustomOrder()
             internalState.update {
-                it.copy(statusBannerMessage = "Collections reset to default order")
+                it.copy(statusBannerMessage = "Przywrócono domyślną kolejność kolekcji")
             }
         }
     }
@@ -919,11 +918,11 @@ class GalleryViewModel(
                 val movedCount = outcome.movedOriginalIds.size
                 val message = when {
                     movedCount > 0 && outcome.failedCount > 0 ->
-                        "Moved $movedCount item${if (movedCount == 1) "" else "s"} to Recycle Bin; ${outcome.failedCount} failed"
+                        "Przeniesiono do Kosza: $movedCount; niepowodzenia: ${outcome.failedCount}"
                     movedCount > 0 ->
-                        "Moved $movedCount item${if (movedCount == 1) "" else "s"} to Recycle Bin"
+                        "Przeniesiono do Kosza: $movedCount"
                     outcome.failedCount > 0 ->
-                        "Unable to move item(s) to Recycle Bin. Check folder write access in Scanner."
+                        "Nie udało się przenieść elementów do Kosza. Sprawdź uprawnienia zapisu folderu w Skanerze."
                     else -> null
                 }
                 if (message != null) {
@@ -988,11 +987,11 @@ class GalleryViewModel(
                 val rootSuffix = if (rootDeletedIds.isNotEmpty()) " (root)" else ""
                 val message = when {
                     deletedCount > 0 && outcome.failedCount > 0 ->
-                        "Permanently deleted $deletedCount item${if (deletedCount == 1) "" else "s"}$rootSuffix; ${outcome.failedCount} failed"
+                        "Trwale usunięto: $deletedCount$rootSuffix; niepowodzenia: ${outcome.failedCount}"
                     deletedCount > 0 ->
-                        "Permanently deleted $deletedCount item${if (deletedCount == 1) "" else "s"}$rootSuffix"
+                        "Trwale usunięto: $deletedCount$rootSuffix"
                     outcome.failedCount > 0 ->
-                        "Unable to delete. Reconnect folder with write permission in Scanner."
+                        "Nie można usunąć. Połącz ponownie folder z uprawnieniem zapisu w Skanerze."
                     else -> null
                 }
                 if (message != null) {
@@ -1088,7 +1087,7 @@ class GalleryViewModel(
                             vaultItems = updatedVault,
                             pendingMediaStoreDeleteUris = emptyList(),
                             pendingMediaStoreVaultConsents = emptyList(),
-                            statusBannerMessage = "Moved ${movedIds.size} item${if (movedIds.size == 1) "" else "s"} to Locked Folder"
+                            statusBannerMessage = "Przeniesiono do folderu zablokowanego: ${movedIds.size}"
                         )
                     }
                     triggerRescan()
@@ -1120,7 +1119,7 @@ class GalleryViewModel(
                             pendingMediaStoreTrashConsents = emptyList(),
                             isSelectionMode = false,
                             selectedPhotoIds = emptySet(),
-                            statusBannerMessage = "Moved ${movedIds.size} item${if (movedIds.size == 1) "" else "s"} to Recycle Bin"
+                            statusBannerMessage = "Przeniesiono do Kosza: ${movedIds.size}"
                         )
                     }
                     triggerRescan()
@@ -1140,7 +1139,7 @@ class GalleryViewModel(
                         isSelectionMode = if (approved) false else it.isSelectionMode,
                         selectedPhotoIds = if (approved) emptySet() else it.selectedPhotoIds,
                         statusBannerMessage = if (approved && pendingUrisCount > 0) {
-                            "Deleted $pendingUrisCount item${if (pendingUrisCount == 1) "" else "s"}"
+                            "Usunięto elementy: $pendingUrisCount"
                         } else {
                             it.statusBannerMessage
                         }
@@ -1153,7 +1152,7 @@ class GalleryViewModel(
         }
     }
 
-    // --- Locked / Private Folder Operations ---
+    // --- Operacje na folderze zablokowanym / prywatnym ---
 
     fun unlockPrivateVaultSession() {
         internalState.update { it.copy(isVaultUnlocked = true) }
@@ -1180,7 +1179,7 @@ class GalleryViewModel(
             internalState.update {
                 it.copy(
                     isVaultUnlocked = true,
-                    statusBannerMessage = "Locked Folder PIN updated"
+                    statusBannerMessage = "Zaktualizowano PIN folderu zablokowanego"
                 )
             }
         }
@@ -1190,7 +1189,7 @@ class GalleryViewModel(
         viewModelScope.launch {
             preferencesRepository.clearVaultPin()
             internalState.update {
-                it.copy(statusBannerMessage = "Removed custom Locked Folder PIN")
+                it.copy(statusBannerMessage = "Usunięto własny PIN folderu zablokowanego")
             }
         }
     }
@@ -1228,11 +1227,11 @@ class GalleryViewModel(
                 val movedCount = outcome.movedOriginalIds.size
                 val message = when {
                     movedCount > 0 && outcome.failedCount > 0 ->
-                        "Moved $movedCount item${if (movedCount == 1) "" else "s"} to Locked Folder; ${outcome.failedCount} failed"
+                        "Przeniesiono do folderu zablokowanego: $movedCount; niepowodzenia: ${outcome.failedCount}"
                     movedCount > 0 ->
-                        "Moved $movedCount item${if (movedCount == 1) "" else "s"} to Locked Folder"
+                        "Przeniesiono do folderu zablokowanego: $movedCount"
                     outcome.failedCount > 0 ->
-                        "Unable to move item(s) to Locked Folder"
+                        "Nie udało się przenieść elementów do folderu zablokowanego"
                     else -> null
                 }
                 if (message != null) {
@@ -1253,9 +1252,9 @@ class GalleryViewModel(
                     vaultItems = updated,
                     isVaultActionRunning = false,
                     statusBannerMessage = if (added.isNotEmpty()) {
-                        "Added ${added.size} item${if (added.size == 1) "" else "s"} to Locked Folder"
+                        "Dodano do folderu zablokowanego: ${added.size}"
                     } else {
-                        "Could not import selected media to Locked Folder"
+                        "Nie udało się zaimportować wybranych multimediów do folderu zablokowanego"
                     }
                 )
             }
@@ -1279,8 +1278,8 @@ class GalleryViewModel(
                     isVaultActionRunning = false,
                     statusBannerMessage = when {
                         outcome.restoredCount > 0 ->
-                            "Moved ${outcome.restoredCount} item${if (outcome.restoredCount == 1) "" else "s"} back to gallery"
-                        else -> "Could not restore selected item(s)"
+                            "Przeniesiono z powrotem do galerii: ${outcome.restoredCount}"
+                        else -> "Nie udało się przywrócić wybranych elementów"
                     }
                 )
             }
@@ -1299,7 +1298,7 @@ class GalleryViewModel(
                 it.copy(
                     vaultItems = remaining,
                     isVaultActionRunning = false,
-                    statusBannerMessage = "Permanently deleted ${items.size} private item${if (items.size == 1) "" else "s"}"
+                    statusBannerMessage = "Trwale usunięto prywatne elementy: ${items.size}"
                 )
             }
         }
@@ -1322,10 +1321,10 @@ class GalleryViewModel(
                     isTrashActionRunning = false,
                     statusBannerMessage = when {
                         outcome.restoredCount > 0 && outcome.failedCount > 0 ->
-                            "Restored ${outcome.restoredCount} item(s); ${outcome.failedCount} could not be restored"
+                            "Przywrócono: ${outcome.restoredCount}; nie udało się przywrócić: ${outcome.failedCount}"
                         outcome.restoredCount > 0 ->
-                            "Restored ${outcome.restoredCount} item${if (outcome.restoredCount == 1) "" else "s"} from Recycle Bin"
-                        else -> "Could not restore selected item(s)"
+                            "Przywrócono z Kosza: ${outcome.restoredCount}"
+                        else -> "Nie udało się przywrócić wybranych elementów"
                     }
                 )
             }
@@ -1344,7 +1343,7 @@ class GalleryViewModel(
                 it.copy(
                     trashedItems = remaining,
                     isTrashActionRunning = false,
-                    statusBannerMessage = "Permanently deleted ${items.size} item${if (items.size == 1) "" else "s"}"
+                    statusBannerMessage = "Trwale usunięto elementy: ${items.size}"
                 )
             }
         }
@@ -1359,13 +1358,12 @@ class GalleryViewModel(
                 it.copy(
                     trashedItems = remaining,
                     isTrashActionRunning = false,
-                    statusBannerMessage = "Emptied Recycle Bin"
+                    statusBannerMessage = "Opróżniono Kosz"
                 )
             }
         }
     }
-
-    // --- In-App Duplicate Photos Check ---
+    // --- Sprawdzanie duplikatów zdjęć w aplikacji ---
 
     fun scanForDuplicates() {
         val photos = internalState.value.allPhotos
@@ -1444,7 +1442,7 @@ class GalleryViewModel(
                     lowerQualityGooglePhotosCount = lowerGoogle,
                     reclaimableDuplicateBytes = reclaimable
                 ),
-                statusBannerMessage = "Kept all copies for this duplicate group"
+                statusBannerMessage = "Zachowano wszystkie kopie w tej grupie duplikatów"
             )
         }
     }
@@ -1477,7 +1475,7 @@ class GalleryViewModel(
             when (retention) {
                 SyncStorageRetention.KEEP_BOTH -> {
                     internalState.update {
-                        it.copy(statusBannerMessage = "Keeping synced photos on both Phone Storage & Google Photos")
+                        it.copy(statusBannerMessage = "Zachowywanie zsynchronizowanych zdjęć w pamięci telefonu i w Zdjęciach Google")
                     }
                 }
 
@@ -1492,9 +1490,9 @@ class GalleryViewModel(
                         internalState.update {
                             it.copy(
                                 statusBannerMessage = if (summary.syncedLibraryCount > 0) {
-                                    "Kept Phone Storage policy • ${summary.syncedLibraryCount} unique Google Photos item(s) untouched"
+                                    "Zachowano zasadę pamięci telefonu • unikalne elementy w Zdjęciach Google bez zmian: ${summary.syncedLibraryCount}"
                                 } else {
-                                    "Kept Phone Storage policy • no duplicate Google Photos copies to remove"
+                                    "Zachowano zasadę pamięci telefonu • brak zduplikowanych kopii w Zdjęciach Google do usunięcia"
                                 }
                             )
                         }
@@ -1509,9 +1507,9 @@ class GalleryViewModel(
                         internalState.update {
                             it.copy(
                                 statusBannerMessage = if (summary.pendingUploadCount > 0) {
-                                    "No backed-up phone files to remove yet (${summary.pendingUploadCount} still need export)"
+                                    "Brak plików z kopią zapasową do usunięcia (oczekuje na eksport: ${summary.pendingUploadCount})"
                                 } else {
-                                    "Kept Google Photos policy • no backed-up local files to remove"
+                                    "Zachowano zasadę Zdjęć Google • brak lokalnych plików z kopią zapasową do usunięcia"
                                 }
                             )
                         }
@@ -1523,7 +1521,7 @@ class GalleryViewModel(
         }
     }
 
-    // --- Google Photos Export, Import Duplicate Check & Two-Way Sync ---
+    // --- Eksport do Zdjęć Google, wykrywanie duplikatów przy imporcie i synchronizacja dwukierunkowa ---
 
     fun syncWithGooglePhotos() {
         syncJob?.cancel()
@@ -1540,7 +1538,7 @@ class GalleryViewModel(
                         isSyncing = true,
                         syncProcessedCount = 0,
                         syncTotalCount = totalSteps,
-                        syncPhaseLabel = "Comparing photos & checking duplicates…"
+                        syncPhaseLabel = "Porównywanie zdjęć i sprawdzanie duplikatów…"
                     ),
                     isScanningDuplicates = true
                 )
@@ -1557,7 +1555,7 @@ class GalleryViewModel(
                             isSyncing = true,
                             syncProcessedCount = processed.coerceAtMost(photos.size),
                             syncTotalCount = totalSteps,
-                            syncPhaseLabel = "Comparing photos & checking duplicates…"
+                            syncPhaseLabel = "Porównywanie zdjęć i sprawdzanie duplikatów…"
                         )
                     )
                 }
@@ -1575,21 +1573,21 @@ class GalleryViewModel(
                             isSyncing = true,
                             syncProcessedCount = (photos.size + processed).coerceAtMost(totalSteps),
                             syncTotalCount = totalSteps,
-                            syncPhaseLabel = "Checking Google Photos backup & quality…"
+                            syncPhaseLabel = "Sprawdzanie kopii zapasowej i jakości w Zdjęciach Google…"
                         )
                     )
                 }
             }.copy(
                 syncProcessedCount = totalSteps,
                 syncTotalCount = totalSteps,
-                syncPhaseLabel = "Sync complete",
+                syncPhaseLabel = "Synchronizacja zakończona",
                 syncCompletedSeq = nextSeq
             )
 
             val banner = buildString {
-                append("Sync checked: ${summary.pendingUploadCount} new, ${summary.upgradesAvailableCount} upgrades")
+                append("Sprawdzono synchronizację: nowe: ${summary.pendingUploadCount}, wyższa jakość: ${summary.upgradesAvailableCount}")
                 if (groups.isNotEmpty()) {
-                    append(" • ${groups.size} duplicate group(s) found")
+                    append(" • grupy duplikatów: ${groups.size}")
                 }
             }
             internalState.update {
@@ -1604,7 +1602,7 @@ class GalleryViewModel(
             AppLogger.i(
                 AppLogCategory.GOOGLE_PHOTOS,
                 "GalleryVM",
-                "Google Photos sync complete: synced=${summary.syncedLibraryCount}, backedUp=${summary.backedUpLocalCount}, pending=${summary.pendingUploadCount}, upgrades=${summary.upgradesAvailableCount}, lowerQualityDupes=${summary.lowerQualityDuplicateCount}"
+                "Zakończono synchronizację ze Zdjęciami Google: synced=${summary.syncedLibraryCount}, backedUp=${summary.backedUpLocalCount}, pending=${summary.pendingUploadCount}, upgrades=${summary.upgradesAvailableCount}, lowerQualityDupes=${summary.lowerQualityDuplicateCount}"
             )
         }
     }
@@ -1650,7 +1648,7 @@ class GalleryViewModel(
         val localPhotos = internalState.value.allPhotos.filter { it.source != PhotoSource.GOOGLE_PHOTOS }
         if (localPhotos.isEmpty()) {
             internalState.update {
-                it.copy(statusBannerMessage = "No local device photos available to export to Google Photos")
+                it.copy(statusBannerMessage = "Brak lokalnych zdjęć na urządzeniu do wyeksportowania do Zdjęć Google")
             }
             return
         }
@@ -1677,7 +1675,7 @@ class GalleryViewModel(
                 if (lowerQualityLocalToTrash.isNotEmpty()) {
                     internalState.update {
                         it.copy(
-                            statusBannerMessage = "Kept higher-quality copies on Google Photos & moved ${lowerQualityLocalToTrash.size} lower-quality local copy(ies) to Recycle Bin"
+                            statusBannerMessage = "Zachowano kopie wyższej jakości w Zdjęciach Google i przeniesiono do Kosza kopie lokalne niższej jakości: ${lowerQualityLocalToTrash.size}"
                         )
                     }
                 }
@@ -1709,9 +1707,9 @@ class GalleryViewModel(
                     preferencesRepository.setLastGooglePhotosSyncMillis(now)
                 }
                 val message = if (exportedCount < candidatesToExport.size) {
-                    "Sent $exportedCount of ${candidatesToExport.size} items to Google Photos (tap Export again for the remaining ${candidatesToExport.size - exportedCount})"
+                    "Wysłano $exportedCount z ${candidatesToExport.size} elementów do Zdjęć Google (dotknij Eksportuj ponownie dla pozostałych: ${candidatesToExport.size - exportedCount})"
                 } else {
-                    "Sent $exportedCount item${if (exportedCount == 1) "" else "s"} to Google Photos"
+                    "Wysłano elementy do Zdjęć Google: $exportedCount"
                 }
                 internalState.update {
                     it.copy(
@@ -1722,7 +1720,7 @@ class GalleryViewModel(
                 }
             } else {
                 internalState.update {
-                    it.copy(statusBannerMessage = "Google Photos is unavailable to receive exported media")
+                    it.copy(statusBannerMessage = "Zdjęcia Google są niedostępne do odebrania eksportowanych multimediów")
                 }
             }
         }
@@ -1813,14 +1811,14 @@ class GalleryViewModel(
                 }
                 val skippedCount = analysis.candidates.size - accepted.size
                 val msg = buildString {
-                    append("Imported ${accepted.size} item${if (accepted.size == 1) "" else "s"}")
-                    if (skippedCount > 0) append(" • skipped $skippedCount duplicate/unselected")
+                    append("Zaimportowano elementy: ${accepted.size}")
+                    if (skippedCount > 0) append(" • pominięto duplikaty/niezaznaczone: $skippedCount")
                     if (localToDelete.isNotEmpty()) {
                         append(
                             if (permanentlyDeleteLowerQuality) {
-                                " • deleted ${localToDelete.size} lower-quality copy(ies)"
+                                " • usunięto kopie niższej jakości: ${localToDelete.size}"
                             } else {
-                                " • moved ${localToDelete.size} lower-quality copy(ies) to Bin"
+                                " • przeniesiono do Kosza kopie niższej jakości: ${localToDelete.size}"
                             }
                         )
                     }
@@ -1828,7 +1826,7 @@ class GalleryViewModel(
                 internalState.update { it.copy(statusBannerMessage = msg) }
             } else {
                 internalState.update {
-                    it.copy(statusBannerMessage = "No items imported (${analysis.candidates.size} skipped/unselected)")
+                    it.copy(statusBannerMessage = "Nie zaimportowano żadnych elementów (pominięte/niezaznaczone: ${analysis.candidates.size})")
                 }
             }
         }
@@ -1862,11 +1860,11 @@ class GalleryViewModel(
         }
         val decoded = CameraFolderScanner.decodeTreePath(treeUri)
         val banner = if (decoded == CameraFolderScanner.PHONE_STORAGE_DISPLAY_NAME) {
-            "Scanning Phone Storage with smart quality filter"
+            "Skanowanie pamięci telefonu z inteligentnym filtrem jakości"
         } else {
-            "Connected $decoded for folder scanning"
+            "Połączono folder $decoded do skanowania"
         }
-        AppLogger.i(AppLogCategory.SCANNER, "GalleryVM", "Granted folder tree access")
+        AppLogger.i(AppLogCategory.SCANNER, "GalleryVM", "Przyznano dostęp do drzewa folderów")
         viewModelScope.launch {
             preferencesRepository.addConnectedTreeUri(treeUri.toString())
             internalState.update {
@@ -1890,7 +1888,7 @@ class GalleryViewModel(
                     selectedFolderPath = null,
                     isSelectionMode = false,
                     selectedPhotoIds = emptySet(),
-                    statusBannerMessage = "Disconnected folder source"
+                    statusBannerMessage = "Odłączono źródło folderu"
                 )
             }
         }
@@ -1967,9 +1965,9 @@ class GalleryViewModel(
                 it.copy(
                     isAnalyzingImport = false,
                     statusBannerMessage = if (cloudPersisted.isNotEmpty() && regularPersisted.isEmpty()) {
-                        "Added $totalImported item${if (totalImported == 1) "" else "s"} from Google Photos"
+                        "Dodano elementy ze Zdjęć Google: $totalImported"
                     } else {
-                        "Imported $totalImported item${if (totalImported == 1) "" else "s"}"
+                        "Zaimportowano elementy: $totalImported"
                     }
                 )
             }
@@ -1992,18 +1990,18 @@ class GalleryViewModel(
                 AppLogger.w(
                     AppLogCategory.GOOGLE_PHOTOS,
                     "GalleryVM",
-                    "Could not import ${uris.size} item(s) from Google Photos"
+                    "Nie udało się zaimportować elementów ze Zdjęć Google: ${uris.size}"
                 )
                 internalState.update {
                     it.copy(
                         isAnalyzingImport = false,
-                        statusBannerMessage = "Could not access selected Google Photos media"
+                        statusBannerMessage = "Nie udało się uzyskać dostępu do wybranych multimediów ze Zdjęć Google"
                     )
                 }
                 return@launch
             }
 
-            // When importing interactively (not single external ACTION_VIEW), run duplicate & quality check
+            // Podczas interaktywnego importu (nie pojedynczego zewnętrznego ACTION_VIEW) sprawdź duplikaty i jakość
             val existing = internalState.value.allPhotos
             if (!openFirstInViewer && existing.isNotEmpty()) {
                 val analysis = duplicateDetector.analyzeIncomingImports(
@@ -2024,7 +2022,7 @@ class GalleryViewModel(
             AppLogger.i(
                 AppLogCategory.GOOGLE_PHOTOS,
                 "GalleryVM",
-                "Imported ${persisted.size} item(s) into Google Photos collection (openViewer=$openFirstInViewer)"
+                "Zaimportowano elementy (${persisted.size}) do kolekcji Zdjęć Google (openViewer=$openFirstInViewer)"
             )
 
             val firstId = persisted.first()
@@ -2036,7 +2034,7 @@ class GalleryViewModel(
             internalState.update {
                 it.copy(
                     isAnalyzingImport = false,
-                    statusBannerMessage = "Imported ${persisted.size} item${if (persisted.size == 1) "" else "s"} from Google Photos"
+                    statusBannerMessage = "Zaimportowano elementy ze Zdjęć Google: ${persisted.size}"
                 )
             }
 
@@ -2060,7 +2058,7 @@ class GalleryViewModel(
         AppLogger.i(
             AppLogCategory.GOOGLE_PHOTOS,
             "GalleryVM",
-            "Handling incoming intent ($action) with ${uris.size} media URI(s)"
+            "Obsługa przychodzącej intencji ($action), liczba URI: ${uris.size}"
         )
         importFromGooglePhotos(
             uris = uris,
@@ -2072,7 +2070,7 @@ class GalleryViewModel(
         val opened = GooglePhotosBridge.openInGooglePhotos(getApplication(), photo)
         if (!opened) {
             internalState.update {
-                it.copy(statusBannerMessage = "Google Photos is unavailable to open this item")
+                it.copy(statusBannerMessage = "Zdjęcia Google są niedostępne do otwarcia tego elementu")
             }
         }
     }
@@ -2081,7 +2079,7 @@ class GalleryViewModel(
         val opened = GooglePhotosBridge.openGooglePhotosApp(getApplication())
         if (!opened) {
             internalState.update {
-                it.copy(statusBannerMessage = "Google Photos app is not installed on this device")
+                it.copy(statusBannerMessage = "Aplikacja Zdjęcia Google nie jest zainstalowana na tym urządzeniu")
             }
         }
     }
@@ -2104,7 +2102,7 @@ class GalleryViewModel(
                     AppLogger.w(
                         AppLogCategory.PHOTO_EDITOR,
                         "GalleryVM",
-                        "High-res export OOM; retrying at 2560px",
+                        "Brak pamięci przy eksporcie wysokiej rozdzielczości; ponawianie w 2560 px",
                         oom
                     )
                     renderForExport(app, sourcePhoto.uri, recipe, 2560)
@@ -2125,7 +2123,7 @@ class GalleryViewModel(
                 AppLogger.e(
                     AppLogCategory.PHOTO_EDITOR,
                     "GalleryVM",
-                    "Failed to export edited photo",
+                    "Nie udało się wyeksportować edytowanego zdjęcia",
                     err
                 )
             }.getOrNull()
@@ -2134,18 +2132,18 @@ class GalleryViewModel(
                 AppLogger.i(
                     AppLogCategory.PHOTO_EDITOR,
                     "GalleryVM",
-                    "Saved edited photo copy"
+                    "Zapisano edytowaną kopię zdjęcia"
                 )
                 if (internalState.value.mediaStorageAccess == MediaStorageAccess.NONE) {
                     preferencesRepository.addImportedPhotoUris(listOf(savedUri.toString()))
                 }
                 internalState.update {
-                    it.copy(statusBannerMessage = "Saved edited copy to Camera folder")
+                    it.copy(statusBannerMessage = "Zapisano edytowaną kopię w folderze Aparat")
                 }
                 triggerRescan()
             } else {
                 internalState.update {
-                    it.copy(statusBannerMessage = "Could not save edited photo")
+                    it.copy(statusBannerMessage = "Nie udało się zapisać edytowanego zdjęcia")
                 }
             }
             onFinished(savedUri)
@@ -2201,16 +2199,16 @@ class GalleryViewModel(
                 AppLogger.i(
                     AppLogCategory.MEDIA,
                     "GalleryVM",
-                    "Copied 1 media item to destination folder$modeTag"
+                    "Skopiowano 1 element do folderu docelowego$modeTag"
                 )
                 internalState.update {
-                    it.copy(statusBannerMessage = "Copied to $normalizedLabel$modeTag")
+                    it.copy(statusBannerMessage = "Skopiowano do $normalizedLabel$modeTag")
                 }
                 triggerRescan()
                 onCompleted(true)
             } else {
                 internalState.update {
-                    it.copy(statusBannerMessage = "Could not copy to $normalizedLabel")
+                    it.copy(statusBannerMessage = "Nie udało się skopiować do $normalizedLabel")
                 }
                 onCompleted(false)
             }
@@ -2228,7 +2226,7 @@ class GalleryViewModel(
                 .trimEnd('/')
             if (normalizedDest.equals(photo.folderPath.trim('/'), ignoreCase = true)) {
                 internalState.update {
-                    it.copy(statusBannerMessage = "Already in $normalizedDest")
+                    it.copy(statusBannerMessage = "Plik znajduje się już w $normalizedDest")
                 }
                 onCompleted(false)
                 return@launch
@@ -2239,7 +2237,7 @@ class GalleryViewModel(
                 if (movedPath != null) {
                     removeDeletedFromInMemoryState(setOf(photo.id), internalState.value.trashedItems)
                     internalState.update {
-                        it.copy(statusBannerMessage = "Moved to $normalizedDest (root)")
+                        it.copy(statusBannerMessage = "Przeniesiono do $normalizedDest (root)")
                     }
                     triggerRescan()
                     onCompleted(true)
@@ -2250,7 +2248,7 @@ class GalleryViewModel(
             val copiedUri = scanner.copyPhotoToFolder(photo, destinationFolderPath)
             if (copiedUri == null) {
                 internalState.update {
-                    it.copy(statusBannerMessage = "Could not move to $normalizedDest")
+                    it.copy(statusBannerMessage = "Nie udało się przenieść do $normalizedDest")
                 }
                 onCompleted(false)
                 return@launch
@@ -2267,25 +2265,25 @@ class GalleryViewModel(
             if (deleteOutcome.deletedIds.isNotEmpty()) {
                 removeDeletedFromInMemoryState(deleteOutcome.deletedIds, internalState.value.trashedItems)
                 internalState.update {
-                    it.copy(statusBannerMessage = "Moved to $normalizedDest")
+                    it.copy(statusBannerMessage = "Przeniesiono do $normalizedDest")
                 }
                 triggerRescan()
                 onCompleted(true)
             } else if (deleteOutcome.requiresMediaStoreConsentUris.isNotEmpty()) {
-                // Scoped Storage (Android 11+): destination copy succeeded; request OS confirmation to remove original
+                // Scoped Storage (Android 11+): kopia docelowa utworzona; poproś system o zgodę na usunięcie oryginału
                 internalState.update {
                     it.copy(
                         pendingMediaStoreTrashConsents = emptyList(),
                         pendingMediaStoreVaultConsents = emptyList(),
                         pendingMediaStoreDeleteUris = deleteOutcome.requiresMediaStoreConsentUris,
-                        statusBannerMessage = "Confirm to finish moving to $normalizedDest"
+                        statusBannerMessage = "Potwierdź, aby dokończyć przenoszenie do $normalizedDest"
                     )
                 }
                 triggerRescan()
                 onCompleted(true)
             } else {
                 internalState.update {
-                    it.copy(statusBannerMessage = "Copied to $normalizedDest (original kept)")
+                    it.copy(statusBannerMessage = "Skopiowano do $normalizedDest (zachowano oryginał)")
                 }
                 triggerRescan()
                 onCompleted(true)
@@ -2322,16 +2320,16 @@ class GalleryViewModel(
             AppLogger.i(
                 AppLogCategory.MEDIA,
                 "GalleryVM",
-                "Batch copied $copiedCount/${photos.size} items to destination folder$modeSuffix"
+                "Skopiowano wsadowo $copiedCount/${photos.size} elementów do folderu docelowego$modeSuffix"
             )
             internalState.update {
                 it.copy(
                     isSelectionMode = false,
                     selectedPhotoIds = emptySet(),
                     statusBannerMessage = if (copiedCount > 0) {
-                        "Copied $copiedCount item${if (copiedCount == 1) "" else "s"} to $normalizedLabel$modeSuffix"
+                        "Skopiowano elementy ($copiedCount) do $normalizedLabel$modeSuffix"
                     } else {
-                        "Could not copy selected items to $normalizedLabel"
+                        "Nie udało się skopiować wybranych elementów do $normalizedLabel"
                     }
                 )
             }
@@ -2383,9 +2381,9 @@ class GalleryViewModel(
                         isSelectionMode = false,
                         selectedPhotoIds = emptySet(),
                         statusBannerMessage = if (skippedSameFolder > 0) {
-                            "Selected items are already in $normalizedLabel"
+                            "Wybrane elementy znajdują się już w $normalizedLabel"
                         } else {
-                            "Could not move selected items to $normalizedLabel"
+                            "Nie udało się przenieść wybranych elementów do $normalizedLabel"
                         }
                     )
                 }
@@ -2420,7 +2418,7 @@ class GalleryViewModel(
             AppLogger.i(
                 AppLogCategory.MEDIA,
                 "GalleryVM",
-                "Batch move complete: rootMoved=${rootMovedIds.size}, copied=${copiedOriginals.size}, deletedNow=$movedNow, pendingConsent=${pendingConsent.size}"
+                "Przenoszenie wsadowe zakończone: rootMoved=${rootMovedIds.size}, copied=${copiedOriginals.size}, deletedNow=$movedNow, pendingConsent=${pendingConsent.size}"
             )
             internalState.update {
                 it.copy(
@@ -2431,11 +2429,11 @@ class GalleryViewModel(
                     pendingMediaStoreDeleteUris = pendingConsent,
                     statusBannerMessage = when {
                         pendingConsent.isNotEmpty() ->
-                            "Confirm to finish moving ${pendingConsent.size} item${if (pendingConsent.size == 1) "" else "s"} to $normalizedLabel"
+                            "Potwierdź, aby dokończyć przenoszenie elementów (${pendingConsent.size}) do $normalizedLabel"
                         movedNow > 0 ->
-                            "Moved $movedNow item${if (movedNow == 1) "" else "s"} to $normalizedLabel$rootSuffix"
+                            "Przeniesiono elementy ($movedNow) do $normalizedLabel$rootSuffix"
                         else ->
-                            "Copied ${copiedOriginals.size} item${if (copiedOriginals.size == 1) "" else "s"} to $normalizedLabel (originals kept)"
+                            "Skopiowano elementy (${copiedOriginals.size}) do $normalizedLabel (zachowano oryginały)"
                     }
                 )
             }
@@ -2450,7 +2448,7 @@ class GalleryViewModel(
         val folderPhotos = internalState.value.allPhotos.filter { it.folderPath == folder.path }
         if (folderPhotos.isEmpty()) {
             internalState.update {
-                it.copy(statusBannerMessage = "Folder \"${folder.name}\" has no media files to move")
+                it.copy(statusBannerMessage = "Folder „${folder.name}” nie zawiera plików multimedialnych do przeniesienia")
             }
             return
         }
@@ -2461,14 +2459,14 @@ class GalleryViewModel(
         )
         if (targetPath == null) {
             internalState.update {
-                it.copy(statusBannerMessage = "Enter a different valid folder name")
+                it.copy(statusBannerMessage = "Wpisz inną poprawną nazwę folderu")
             }
             return
         }
         AppLogger.i(
             AppLogCategory.MEDIA,
             "GalleryVM",
-            "Renaming folder (${folderPhotos.size} items)"
+            "Zmiana nazwy folderu (elementy: ${folderPhotos.size})"
         )
         val currentCustomOrder = latestPreferences.collectionsCustomOrder
         if (currentCustomOrder.isNotEmpty() && folder.path in currentCustomOrder) {
@@ -2484,7 +2482,7 @@ class GalleryViewModel(
                 val renamedAtomically = rootFileManager.renameFolderAsRoot(folder.path, targetPath)
                 if (renamedAtomically) {
                     internalState.update {
-                        it.copy(statusBannerMessage = "Renamed folder to ${targetPath.substringAfterLast('/')} (root)")
+                        it.copy(statusBannerMessage = "Zmieniono nazwę folderu na ${targetPath.substringAfterLast('/')} (root)")
                     }
                     triggerRescan()
                 } else {
@@ -2503,7 +2501,7 @@ class GalleryViewModel(
             AppLogger.i(
                 AppLogCategory.SCANNER,
                 "GalleryVM",
-                "Starting scan (roots=${prefs.connectedTreeUris.size}, imported=${prefs.importedPhotoUris.size}, googlePhotos=${prefs.googlePhotosUris.size}, subfolders=${prefs.includeSubfolders}, smartQuality=${prefs.smartQualityFilter})"
+                "Rozpoczynanie skanowania (roots=${prefs.connectedTreeUris.size}, imported=${prefs.importedPhotoUris.size}, googlePhotos=${prefs.googlePhotosUris.size}, subfolders=${prefs.includeSubfolders}, smartQuality=${prefs.smartQualityFilter})"
             )
             internalState.update { state ->
                 state.copy(
@@ -2539,7 +2537,7 @@ class GalleryViewModel(
             AppLogger.i(
                 AppLogCategory.SCANNER,
                 "GalleryVM",
-                "Scan completed in ${result.durationMs}ms: found ${result.photos.size} items across ${result.folders.size} folders (filteredLowQuality=${result.filteredLowQualityCount})"
+                "Skanowanie zakończone w ${result.durationMs} ms: znaleziono ${result.photos.size} elementów w ${result.folders.size} folderach (filteredLowQuality=${result.filteredLowQualityCount})"
             )
 
             internalState.update { state ->
@@ -2585,12 +2583,12 @@ class GalleryViewModel(
                 preferencesRepository.setEmulatorSamplesSeeded(true)
                 if (created.isNotEmpty()) {
                     internalState.update {
-                        it.copy(statusBannerMessage = "Added ${created.size} random photos to Camera & Collections")
+                        it.copy(statusBannerMessage = "Dodano losowe zdjęcia (${created.size}) do Aparatu i Kolekcji")
                     }
                     triggerRescan()
                 } else {
                     internalState.update {
-                        it.copy(statusBannerMessage = "Could not create sample photos")
+                        it.copy(statusBannerMessage = "Nie udało się utworzyć przykładowych zdjęć")
                     }
                 }
             } finally {
@@ -2742,3 +2740,4 @@ class GalleryViewModel(
         }
     }
 }
+
