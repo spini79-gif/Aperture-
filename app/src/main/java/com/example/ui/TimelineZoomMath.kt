@@ -7,9 +7,9 @@ import kotlin.math.pow
 import kotlin.math.roundToInt
 
 /**
- * Pure-Kotlin timeline zoom geometry, logarithmic optical dual-layer cross-zoom math,
- * and staggered per-tile disappearing dissolve transforms for extra-smooth
- * 1 Day <-> Day <-> Month <-> 1 Year pinch transitions.
+ * Geometria przybliżania osi czasu w czystym Kotlinie, logarytmiczna optyczna matematyka
+ * dwuwarstwowego przejścia cross-zoom oraz kaskadowe transformacje zanikania pojedynczych
+ * kafelków dla wyjątkowo płynnych przejść uszczypnięciem: 1 dzień <-> Dzień <-> Miesiąc <-> 1 rok.
  */
 data class TileDissolveTransform(
     val alpha: Float,
@@ -32,8 +32,8 @@ data class CrossZoomLayerBlend(
 object TimelineZoomMath {
 
     /**
-     * Canonical 5-level timeline progression spanning cleanly from
-     * 1 Day -> Day -> Week -> Month -> 1 Year.
+     * Kanoniczna 5-poziomowa progresja osi czasu obejmująca kolejno:
+     * 1 dzień -> Dzień -> Tydzień -> Miesiąc -> 1 rok.
      */
     fun zoomStepsForLayout(
         isWide: Boolean,
@@ -48,7 +48,7 @@ object TimelineZoomMath {
     }
 
     /**
-     * Maps active grid columns cleanly across Day -> Week -> Month -> Year when chronologically sorted.
+     * Mapuje aktywną liczbę kolumn siatki na Dzień -> Tydzień -> Miesiąc -> Rok przy sortowaniu chronologicznym.
      */
     fun groupingModeForColumns(
         columns: Int,
@@ -102,11 +102,11 @@ object TimelineZoomMath {
     }
 
     fun timelineTierLabel(groupingMode: PhotoGroupingMode, columns: Int): String = when (groupingMode) {
-        PhotoGroupingMode.DAY -> if (columns <= 1) "1 Day" else "Day"
-        PhotoGroupingMode.WEEK -> "Week"
-        PhotoGroupingMode.MONTH -> "Month"
-        PhotoGroupingMode.YEAR -> if (columns >= 8) "1 Year" else "Year"
-        PhotoGroupingMode.ALL_PHOTOS -> "All Photos"
+        PhotoGroupingMode.DAY -> if (columns <= 1) "1 dzień" else "Dzień"
+        PhotoGroupingMode.WEEK -> "Tydzień"
+        PhotoGroupingMode.MONTH -> "Miesiąc"
+        PhotoGroupingMode.YEAR -> if (columns >= 8) "1 rok" else "Rok"
+        PhotoGroupingMode.ALL_PHOTOS -> "Wszystkie zdjęcia"
     }
 
     fun smoothstep(t: Float): Float {
@@ -115,11 +115,11 @@ object TimelineZoomMath {
     }
 
     /**
-     * Computes optically-matched logarithmic scales and Porter-Duff zero-bleed alphas
-     * for two adjacent timeline layers scrubbed continuously by [continuousLevel].
+     * Oblicza optycznie dopasowane skale logarytmiczne i wartości alpha (Porter-Duff bez przenikania tła)
+     * dla dwóch sąsiednich warstw osi czasu płynnie sterowanych parametrem [continuousLevel].
      *
-     * The lower (larger-tile) layer sits on top and fades smoothly from 1 -> 0 while shrinking
-     * at the exact same logarithmic velocity as the upper (denser) layer settling beneath it.
+     * Dolna warstwa (większe kafelki) znajduje się na wierzchu i płynnie zanika od 1 -> 0, zmniejszając się
+     * z dokładnie tą samą prędkością logarytmiczną, z jaką górna (gęstsza) warstwa układa się pod spodem.
      */
     fun computeCrossZoomBlend(
         continuousLevel: Float,
@@ -147,7 +147,7 @@ object TimelineZoomMath {
         val fraction = (clamped - lowerIdx.toFloat()).coerceIn(0f, 1f)
         val lowerCols = zoomSteps[lowerIdx].coerceAtLeast(1)
         val upperCols = zoomSteps[upperIdx].coerceAtLeast(1)
-        // Clamp visual optical magnification ratio so 1->3 transition stays razor-sharp while matching velocity
+        // Ograniczenie współczynnika powiększenia optycznego, aby przejście 1->3 pozostało ostre i spójne prędkościowo
         val opticalRatio = (upperCols.toFloat() / lowerCols.toFloat()).coerceIn(1.25f, 1.85f)
 
         val lowerScale = opticalRatio.pow(-fraction)
@@ -155,7 +155,7 @@ object TimelineZoomMath {
 
         val eased = smoothstep(fraction)
         val lowerAlpha = (1f - eased).coerceIn(0f, 1f)
-        // Underlying denser layer ramps quickly to full opacity so the midpoint blend has zero background dimness
+        // Gęstsza warstwa pod spodem szybko osiąga pełne krycie, dzięki czemu w połowie przejścia tło nie ciemnieje
         val upperAlpha = smoothstep((fraction / 0.30f).coerceIn(0f, 1f))
 
         return CrossZoomLayerBlend(
@@ -170,8 +170,8 @@ object TimelineZoomMath {
     }
 
     /**
-     * Computes directional snap target when the user releases a pinch gesture so
-     * intentional flick-pinches finish cleanly into the next timeline level.
+     * Oblicza kierunkowy poziom docelowy przyciągania po puszczeniu gestu uszczypnięcia,
+     * aby szybkie ruchy płynnie kończyły się na kolejnym poziomie osi czasu.
      */
     fun snapTargetLevel(
         continuousLevel: Float,
@@ -187,8 +187,8 @@ object TimelineZoomMath {
     }
 
     /**
-     * Computes staggered per-tile disappearing alpha & scale on the top (larger) layer
-     * as it dissolves into the denser timeline layer underneath.
+     * Oblicza kaskadową przezroczystość (alpha) i skalę zanikania pojedynczego kafelka na górnej
+     * (większej) warstwie, gdy rozpływa się ona w gęstszą warstwę osi czasu poniżej.
      */
     fun computeTileDissolveEffect(
         photoIdHash: Int,
@@ -230,8 +230,8 @@ object TimelineZoomMath {
     }
 
     /**
-     * Computes the exact initial firstVisibleItemIndex for a target grid column count
-     * so the focal photo stays anchored under the user's pinch centroid with zero scroll jump.
+     * Oblicza dokładny początkowy indeks firstVisibleItemIndex dla docelowej liczby kolumn siatki,
+     * aby wybrane zdjęcie pozostało zakotwiczone pod punktem środkowym gestu bez przeskoku przewijania.
      */
     fun computeAnchoredFirstVisibleIndex(
         anchorPhotoIndex: Int,
