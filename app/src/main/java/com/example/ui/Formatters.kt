@@ -47,14 +47,14 @@ object Formatters {
     }
 
     fun formatShortDate(millis: Long): String {
-        if (millis <= 0L) return "Unknown date"
-        val formatter = SimpleDateFormat("MMM d, yyyy", Locale.getDefault())
+        if (millis <= 0L) return "Nieznana data"
+        val formatter = SimpleDateFormat("d MMM yyyy", Locale.getDefault())
         return formatter.format(Date(millis))
     }
 
     fun formatDateTime(millis: Long): String {
-        if (millis <= 0L) return "Unknown date"
-        val formatter = SimpleDateFormat("EEE, MMM d, yyyy • h:mm a", Locale.getDefault())
+        if (millis <= 0L) return "Nieznana data"
+        val formatter = SimpleDateFormat("EEE, d MMM yyyy • HH:mm", Locale.getDefault())
         return formatter.format(Date(millis))
     }
 
@@ -111,11 +111,11 @@ object Formatters {
             add(Calendar.DAY_OF_MONTH, -7)
         }.timeInMillis
 
-        val dayFormatSameYear = SimpleDateFormat("EEE, MMM d", Locale.getDefault())
-        val dayFormatOtherYear = SimpleDateFormat("EEE, MMM d, yyyy", Locale.getDefault())
-        val weekMonthDayFormat = SimpleDateFormat("MMM d", Locale.getDefault())
-        val weekMonthDayYearFormat = SimpleDateFormat("MMM d, yyyy", Locale.getDefault())
-        val monthFormat = SimpleDateFormat("MMMM yyyy", Locale.getDefault())
+        val dayFormatSameYear = SimpleDateFormat("EEE, d MMM", Locale.getDefault())
+        val dayFormatOtherYear = SimpleDateFormat("EEE, d MMM yyyy", Locale.getDefault())
+        val weekMonthDayFormat = SimpleDateFormat("d MMM", Locale.getDefault())
+        val weekMonthDayYearFormat = SimpleDateFormat("d MMM yyyy", Locale.getDefault())
+        val monthFormat = SimpleDateFormat("LLLL yyyy", Locale.getDefault())
 
         val grouped = LinkedHashMap<String, MutableList<PhotoItem>>()
         val labels = HashMap<String, String>()
@@ -173,10 +173,10 @@ object Formatters {
                 labels[key] = when (groupingMode) {
                     PhotoGroupingMode.MONTH -> monthFormat.format(date)
                     PhotoGroupingMode.YEAR -> year.toString()
-                    PhotoGroupingMode.ALL_PHOTOS -> "All Photos"
+                    PhotoGroupingMode.ALL_PHOTOS -> "Wszystkie zdjęcia"
                     PhotoGroupingMode.WEEK -> when (weekStartMillis) {
-                        currentWeekStartMillis -> "This week"
-                        lastWeekStartMillis -> "Last week"
+                        currentWeekStartMillis -> "Ten tydzień"
+                        lastWeekStartMillis -> "Zeszły tydzień"
                         else -> {
                             val wsCal = Calendar.getInstance().apply { timeInMillis = weekStartMillis }
                             val weCal = (wsCal.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, 6) }
@@ -191,7 +191,7 @@ object Formatters {
                                     if (startYear == currentYear) {
                                         "$startStr – $endDay"
                                     } else {
-                                        "$startStr – $endDay, $startYear"
+                                        "$startStr – $endDay $startYear"
                                     }
                                 }
                                 startYear == endYear -> {
@@ -212,8 +212,8 @@ object Formatters {
                     PhotoGroupingMode.DAY -> {
                         val dayOfYear = cal.get(Calendar.DAY_OF_YEAR)
                         when {
-                            year == currentYear && dayOfYear == currentDayOfYear -> "Today"
-                            year == currentYear && dayOfYear == currentDayOfYear - 1 -> "Yesterday"
+                            year == currentYear && dayOfYear == currentDayOfYear -> "Dzisiaj"
+                            year == currentYear && dayOfYear == currentDayOfYear - 1 -> "Wczoraj"
                             year == currentYear -> dayFormatSameYear.format(date)
                             else -> dayFormatOtherYear.format(date)
                         }
@@ -235,7 +235,7 @@ object Formatters {
                 }
             }
             val subtitle = when {
-                groupingMode == PhotoGroupingMode.YEAR -> "${list.size} item${if (list.size == 1) "" else "s"}"
+                groupingMode == PhotoGroupingMode.YEAR -> "${list.size} elem."
                 firstFolder != null && extraFolders == 0 -> firstFolder
                 firstFolder != null -> "$firstFolder +$extraFolders"
                 else -> null
@@ -291,7 +291,7 @@ object Formatters {
             putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        val chooser = Intent.createChooser(shareIntent, "Share ${photos.size} items")
+        val chooser = Intent.createChooser(shareIntent, "Udostępnij (${photos.size} elem.)")
         runCatching { context.startActivity(chooser) }
     }
 
@@ -317,7 +317,7 @@ object Formatters {
 
         if (!openedMaps) {
             val webUri = android.net.Uri.parse(
-                "https://www.google.com/maps/search/?api=1&query=$latitude,$longitude"
+                "https://google.com"
             )
             val webIntent = Intent(Intent.ACTION_VIEW, webUri).apply {
                 if (context !is Activity) {
@@ -347,7 +347,7 @@ object Formatters {
 
         if (!openedNav) {
             val webDirectionsUri = android.net.Uri.parse(
-                "https://www.google.com/maps/dir/?api=1&destination=$latitude,$longitude"
+                "https://google.com"
             )
             val webIntent = Intent(Intent.ACTION_VIEW, webDirectionsUri).apply {
                 if (context !is Activity) {
@@ -380,7 +380,7 @@ object Formatters {
             if (context !is Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         return runCatching {
-            context.startActivity(Intent.createChooser(attachIntent, "Set as wallpaper"))
+            context.startActivity(Intent.createChooser(attachIntent, "Ustaw jako tapetę"))
             true
         }.getOrDefault(false)
     }
@@ -421,7 +421,7 @@ object Formatters {
         }
 
         return runCatching {
-            context.startActivity(Intent.createChooser(buildAttachIntent(), "Set as contact avatar"))
+            context.startActivity(Intent.createChooser(buildAttachIntent(), "Ustaw jako zdjęcie kontaktu"))
             true
         }.getOrDefault(false)
     }
@@ -525,8 +525,8 @@ object Formatters {
     }
 
     fun formatFullDateTime(millis: Long): String {
-        if (millis <= 0L) return "Unknown date"
-        val formatter = SimpleDateFormat("EEEE, MMM d, yyyy • h:mm a", Locale.getDefault())
+        if (millis <= 0L) return "Nieznana data"
+        val formatter = SimpleDateFormat("EEEE, d MMM yyyy • HH:mm", Locale.getDefault())
         return formatter.format(Date(millis))
     }
 }
