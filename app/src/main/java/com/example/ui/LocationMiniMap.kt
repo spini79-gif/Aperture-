@@ -182,7 +182,7 @@ object MapTileMath {
         val safeX = ((tileX % n) + n) % n
         val safeY = tileY.coerceIn(0, n - 1)
         val shard = (safeX + safeY) and 3
-        return "https://mt$shard.google.com/vt/lyrs=m&hl=en&x=$safeX&y=$safeY&z=$z"
+        return "https://mt$google.com"
     }
 }
 
@@ -303,7 +303,7 @@ fun LocationMiniMap(
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = Icons.Filled.LocationOn,
-                        contentDescription = "Photo location pin",
+                        contentDescription = "Pinezka lokalizacji zdjęcia",
                         tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(18.dp)
                     )
@@ -339,7 +339,7 @@ fun LocationMiniMap(
                 .padding(8.dp)
         ) {
             Text(
-                text = "Google Maps",
+                text = "Mapy Google",
                 style = MaterialTheme.typography.labelSmall,
                 color = Color.White.copy(alpha = 0.92f),
                 modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
@@ -664,7 +664,7 @@ fun PhotoMapOverlay(
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = "$coordinatesText  •  Zoom $zoomLevel",
+                                text = "$coordinatesText  •  Powiększenie $zoomLevel",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
@@ -676,7 +676,7 @@ fun PhotoMapOverlay(
                             color = MaterialTheme.colorScheme.surfaceContainerHighest
                         ) {
                             Text(
-                                text = "Google Maps",
+                                text = "Mapy Google",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
