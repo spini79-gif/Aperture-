@@ -21,16 +21,16 @@ enum class SmartSearchPreset(
     val label: String,
     val subtitle: String
 ) {
-    ALL("Everything", "Show all photos and videos"),
-    PHOTOS_ONLY("Photos only", "Hide videos and motion clips"),
-    VIDEOS_ONLY("Videos only", "All recorded clips and movies"),
-    ULTRA_HDR("Ultra HDR", "Photos with HDR gain maps"),
-    WITH_LOCATION("Has location", "Photos & videos with GPS coordinates"),
-    SCREENSHOTS("Screenshots & screen", "Screenshots and screen recordings"),
-    SELFIES("Selfies & portraits", "Front camera and portrait shots"),
-    HIGH_RES("High resolution (12MP+)", "Sharp high-detail photos & 4K video"),
-    LARGE_FILES("Large files (10MB+)", "Large raw photos & long videos"),
-    RECENT_30_DAYS("Last 30 days", "Captured within the past month")
+    ALL("Wszystko", "Pokaż wszystkie zdjęcia i filmy"),
+    PHOTOS_ONLY("Tylko zdjęcia", "Ukryj filmy i krótkie klipy"),
+    VIDEOS_ONLY("Tylko filmy", "Wszystkie nagrane klipy i wideo"),
+    ULTRA_HDR("Ultra HDR", "Zdjęcia z mapami wzmocnienia HDR"),
+    WITH_LOCATION("Z lokalizacją", "Zdjęcia i filmy ze współrzędnymi GPS"),
+    SCREENSHOTS("Zrzuty i nagrania ekranu", "Zrzuty ekranu oraz nagrania ekranu"),
+    SELFIES("Selfie i portrety", "Ujęcia z przedniego aparatu i portrety"),
+    HIGH_RES("Wysoka rozdzielczość (12 MP+)", "Szczegółowe zdjęcia i wideo 4K"),
+    LARGE_FILES("Duże pliki (10 MB+)", "Duże zdjęcia RAW i długie filmy"),
+    RECENT_30_DAYS("Ostatnie 30 dni", "Zapisane w ciągu ostatniego miesiąca")
 }
 
 data class IndexedMediaTraits(
@@ -130,21 +130,24 @@ class SmartSearchEngine(private val context: Context) {
         if (cleanQuery.isEmpty()) return true
 
         val terms = cleanQuery.split(Regex("\\s+")).filter { it.isNotBlank() }
-        val yearStr = SimpleDateFormat("yyyy MMMM MMM", Locale.US)
+        val yearStr = SimpleDateFormat("yyyy MMMM MMM", Locale.getDefault())
             .format(Date(photo.effectiveOriginalTimestampMillis))
-            .lowercase(Locale.US)
+            .lowercase(Locale.getDefault())
 
         return terms.all { term ->
             photo.displayName.lowercase().contains(term) ||
                 photo.folderPath.lowercase().contains(term) ||
                 yearStr.contains(term) ||
-                (photo.isVideo && ("video".contains(term) || "clip".contains(term) || "movie".contains(term))) ||
-                (!photo.isVideo && "photo".contains(term)) ||
+                (photo.isVideo && (
+                    "video".contains(term) || "clip".contains(term) || "movie".contains(term) ||
+                        "wideo".contains(term) || "film".contains(term) || "klip".contains(term)
+                    )) ||
+                (!photo.isVideo && ("photo".contains(term) || "zdjęcie".contains(term) || "zdjecie".contains(term))) ||
                 (traits?.cameraLabel?.lowercase()?.contains(term) == true) ||
                 (traits?.placeLabel?.lowercase()?.contains(term) == true) ||
                 (traits?.isUltraHdr == true && ("hdr".contains(term) || "ultrahdr".contains(term))) ||
-                (isScreenshot(photo) && "screenshot".contains(term)) ||
-                (isSelfie(photo, traits) && "selfie".contains(term))
+                (isScreenshot(photo) && ("screenshot".contains(term) || "zrzut".contains(term))) ||
+                (isSelfie(photo, traits) && ("selfie".contains(term) || "portret".contains(term)))
         }
     }
 
