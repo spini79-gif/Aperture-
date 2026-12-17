@@ -74,8 +74,8 @@ import kotlinx.coroutines.delay
 
 object VideoViewportMath {
     /**
-     * Computes aspect-fit dimensions (width, height) that fit completely inside the viewport
-     * in both portrait and landscape orientations without clipping.
+     * Oblicza wymiary dopasowania proporcji (szerokość, wysokość) mieszczące się w całości
+     * w obszarze widoku zarówno w orientacji pionowej, jak i poziomej bez przycinania.
      */
     fun computeAspectFitSize(
         containerWidth: Float,
@@ -98,8 +98,8 @@ object VideoViewportMath {
     }
 
     /**
-     * Computes the effective display aspect ratio accounting for pixel aspect ratio and any
-     * unapplied rotation degrees reported by the decoder.
+     * Oblicza rzeczywiste proporcje wyświetlania z uwzględnieniem proporcji piksela
+     * oraz ewentualnego niezastosowanego obrotu zgłoszonego przez dekoder.
      */
     fun computeEffectiveAspectRatio(
         width: Int,
@@ -200,7 +200,7 @@ fun VideoPlayerPage(
                 AppLogger.e(
                     AppLogCategory.VIDEO,
                     "VideoPlayerPage",
-                    "ExoPlayer error during video playback",
+                    "Błąd ExoPlayer podczas odtwarzania wideo",
                     error
                 )
             }
@@ -316,7 +316,7 @@ fun VideoPlayerPage(
                     .padding(24.dp)
             ) {
                 Text(
-                    text = "Unable to decode this video format on device.",
+                    text = "Nie można zdekodować tego formatu wideo na urządzeniu.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.White,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
@@ -324,7 +324,7 @@ fun VideoPlayerPage(
             }
         }
 
-        // Center playback controls
+        // Środkowe przyciski sterowania odtwarzaniem
         AnimatedVisibility(
             visible = showControls && !hasPlaybackError,
             enter = fadeIn(),
@@ -431,7 +431,7 @@ fun VideoPlayerPage(
             }
         }
 
-        // Bottom scrubber bar above viewer action dock (compact clearance in landscape)
+        // Dolny pasek przewijania nad paskiem akcji podglądu (mniejszy odstęp w poziomie)
         AnimatedVisibility(
             visible = showControls && !hasPlaybackError,
             enter = fadeIn(),
