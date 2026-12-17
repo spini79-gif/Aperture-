@@ -92,11 +92,11 @@ fun AboutApertureOverlay(
 
     val featureHighlights = remember {
         listOf(
-            "Ultra HDR gainmap photo viewing & adaptive timeline zoom (Day, Week, Month, Year)",
-            "Offline photo editor with live color, crop, rotate & Auto-Enhance",
-            "Drag-to-reorder collections, file operations & multi-photo printing",
-            "Private Locked Folder with biometric/PIN protection & Recycle Bin recovery",
-            "Material Design 3 Theme Studio with 5 curated themes & AMOLED black"
+            "Podgląd zdjęć Ultra HDR (mapa wzmocnienia) i adaptacyjne powiększanie osi czasu (Dzień, Tydzień, Miesiąc, Rok)",
+            "Edytor zdjęć offline z regulacją kolorów, kadrowaniem, obrotem i autokorektą",
+            "Zmiana kolejności kolekcji przeciąganiem, operacje na plikach i drukowanie wielu zdjęć",
+            "Prywatny Zablokowany folder z biometrią lub PIN-em oraz odzyskiwanie z Kosza",
+            "Studio motywów Material Design 3 z 5 gotowymi motywami i czernią AMOLED"
         )
     }
 
@@ -239,14 +239,14 @@ fun AboutApertureOverlay(
                         onClick = {
                             val summary = buildString {
                                 appendLine("Aperture $versionDisplay")
-                                appendLine("Developer: ef1x")
-                                appendLine("Copyright: © 2025–2026 ef1x. All rights reserved.")
-                                appendLine("Package: ${BuildConfig.APPLICATION_ID}")
-                                appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL}")
-                                append("Platform: $platformDisplay")
+                                appendLine("Twórca: ef1x")
+                                appendLine("Prawa autorskie: © 2025–2026 ef1x. Wszelkie prawa zastrzeżone.")
+                                appendLine("Pakiet: ${BuildConfig.APPLICATION_ID}")
+                                appendLine("Urządzenie: ${Build.MANUFACTURER} ${Build.MODEL}")
+                                append("Platforma: $platformDisplay")
                             }
                             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                            clipboard?.setPrimaryClip(ClipData.newPlainText("Aperture Build Info", summary))
+                            clipboard?.setPrimaryClip(ClipData.newPlainText("Informacje o wersji Aperture", summary))
                             scope.launch {
                                 snackbarHostState.showSnackbar(copiedMessage)
                             }
@@ -447,11 +447,11 @@ private fun AboutHeroCard(
                         highlighted = true
                     )
                     AboutHeroChip(
-                        text = "Build $versionCode",
+                        text = "Kompilacja $versionCode",
                         highlighted = false
                     )
                     AboutHeroChip(
-                        text = "by ef1x",
+                        text = "autor: ef1x",
                         highlighted = false
                     )
                     AboutHeroChip(
