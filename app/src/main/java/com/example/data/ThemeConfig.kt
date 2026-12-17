@@ -6,29 +6,29 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 enum class ThemeMode(val label: String) {
-    SYSTEM("System"),
-    LIGHT("Light"),
-    DARK("Dark")
+    SYSTEM("Systemowy"),
+    LIGHT("Jasny"),
+    DARK("Ciemny")
 }
 
 enum class ThemePalettePreset(
     val label: String,
     val seedColorArgb: Long
 ) {
-    DYNAMIC("Dynamic", 0xFF0B57D0L),
+    DYNAMIC("Dynamiczna", 0xFF0B57D0L),
     OCEAN_BLUE("Ocean", 0xFF0B57D0L),
-    FOREST_SAGE("Forest", 0xFF1B6D43L),
-    SUNSET_TERRACOTTA("Terracotta", 0xFFB84A27L),
-    IRIS_VIOLET("Iris", 0xFF6750A4L),
-    CRIMSON_ROSE("Rose", 0xFFB3265AL),
-    MONOCHROME("Slate", 0xFF475569L),
-    CUSTOM("Custom", 0xFF0B57D0L)
+    FOREST_SAGE("Las", 0xFF1B6D43L),
+    SUNSET_TERRACOTTA("Terakota", 0xFFB84A27L),
+    IRIS_VIOLET("Irys", 0xFF6750A4L),
+    CRIMSON_ROSE("Róża", 0xFFB3265AL),
+    MONOCHROME("Łupek", 0xFF475569L),
+    CUSTOM("Własna", 0xFF0B57D0L)
 }
 
 enum class DarkSurfaceStyle(val label: String, val description: String) {
-    CHARCOAL("Charcoal", "Soft elevated dark gray surfaces"),
-    AMOLED_BLACK("AMOLED Black", "True pure black background for OLED screens"),
-    MIDNIGHT("Midnight", "Deep cool blue-slate dark surfaces")
+    CHARCOAL("Grafit", "Miękkie, lekko uniesione ciemnoszare powierzchnie"),
+    AMOLED_BLACK("Czerń AMOLED", "Prawdziwa, głęboka czerń dla ekranów OLED"),
+    MIDNIGHT("Północ", "Głębokie, chłodne granatowo-łupkowe powierzchnie")
 }
 
 enum class CornerStyle(
@@ -39,15 +39,15 @@ enum class CornerStyle(
     val largeDp: Int,
     val extraLargeDp: Int
 ) {
-    CRISP("Crisp", 2, 6, 10, 14, 18),
-    BALANCED("Balanced", 4, 10, 16, 22, 28),
-    ROUNDED("Rounded", 8, 16, 22, 28, 34)
+    CRISP("Wyraziste", 2, 6, 10, 14, 18),
+    BALANCED("Wyważone", 4, 10, 16, 22, 28),
+    ROUNDED("Zaokrąglone", 8, 16, 22, 28, 34)
 }
 
 enum class FontScaleOption(val label: String, val multiplier: Float) {
-    COMPACT("Compact", 0.92f),
-    STANDARD("Standard", 1.0f),
-    LARGE("Large", 1.12f)
+    COMPACT("Kompaktowy", 0.92f),
+    STANDARD("Standardowy", 1.0f),
+    LARGE("Duży", 1.12f)
 }
 
 data class AppThemeConfig(
@@ -68,7 +68,7 @@ data class AppThemeConfig(
 
     fun summaryLabel(): String {
         val colorPart = if (palettePreset == ThemePalettePreset.CUSTOM) {
-            "Custom ${ThemeColorMath.formatHex(customSeedColorArgb)}"
+            "Własny ${ThemeColorMath.formatHex(customSeedColorArgb)}"
         } else {
             palettePreset.label
         }
@@ -203,8 +203,8 @@ object PopularThemeCatalog {
         PopularThemeShowcaseItem(
             id = "amoled_ocean",
             name = "AMOLED Ocean",
-            tagline = "Pure OLED black canvas with vibrant sapphire Material 3 accents",
-            badge = "OLED Dark",
+            tagline = "Czysta czerń OLED z wyrazistymi szafirowymi akcentami Material 3",
+            badge = "Ciemny OLED",
             config = AppThemeConfig(
                 themeMode = ThemeMode.DARK,
                 palettePreset = ThemePalettePreset.OCEAN_BLUE,
@@ -217,8 +217,8 @@ object PopularThemeCatalog {
         ),
         PopularThemeShowcaseItem(
             id = "midnight_iris",
-            name = "Midnight Iris",
-            tagline = "Deep twilight blue-slate surfaces paired with soft iris violet",
+            name = "Nocny Irys",
+            tagline = "Głębokie granatowo-łupkowe powierzchnie z miękkim fioletem irysa",
             badge = "Material You",
             config = AppThemeConfig(
                 themeMode = ThemeMode.DARK,
@@ -232,9 +232,9 @@ object PopularThemeCatalog {
         ),
         PopularThemeShowcaseItem(
             id = "botanical_sage",
-            name = "Botanical Sage",
-            tagline = "Airy organic daylight surfaces with calming forest sage tones",
-            badge = "Organic Light",
+            name = "Botaniczna Szałwia",
+            tagline = "Lekkie, naturalne jasne powierzchnie ze spokojnymi leśnymi tonami",
+            badge = "Jasny naturalny",
             config = AppThemeConfig(
                 themeMode = ThemeMode.LIGHT,
                 palettePreset = ThemePalettePreset.FOREST_SAGE,
@@ -247,9 +247,9 @@ object PopularThemeCatalog {
         ),
         PopularThemeShowcaseItem(
             id = "sunset_terracotta",
-            name = "Sunset Terracotta",
-            tagline = "Warm editorial charcoal elevated with sunlit terracotta accents",
-            badge = "Warm Dark",
+            name = "Zachód Terakoty",
+            tagline = "Ciepły grafit podkreślony słonecznymi akcentami terakoty",
+            badge = "Ciepły ciemny",
             config = AppThemeConfig(
                 themeMode = ThemeMode.DARK,
                 palettePreset = ThemePalettePreset.SUNSET_TERRACOTTA,
@@ -262,9 +262,9 @@ object PopularThemeCatalog {
         ),
         PopularThemeShowcaseItem(
             id = "gallery_mono",
-            name = "Gallery Mono",
-            tagline = "Crisp museum-white surfaces and slate precision that put photos first",
-            badge = "Minimal Light",
+            name = "Galeria Mono",
+            tagline = "Wyrazista muzealna biel i łupkowa precyzja na pierwszym planie dla zdjęć",
+            badge = "Jasny minimalizm",
             config = AppThemeConfig(
                 themeMode = ThemeMode.LIGHT,
                 palettePreset = ThemePalettePreset.MONOCHROME,
@@ -285,4 +285,3 @@ object PopularThemeCatalog {
             active.tintedSurfaces == candidate.tintedSurfaces
     }
 }
-
