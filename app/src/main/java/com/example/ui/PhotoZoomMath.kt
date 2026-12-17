@@ -5,8 +5,9 @@ import androidx.compose.ui.geometry.isSpecified
 import kotlin.math.min
 
 /**
- * Pure, NaN-safe math utilities for focal-point pinch zooming, aspect-aware panning bounds,
- * and double-tap zoom transitions in the fullscreen photo viewer.
+ * Czyste, bezpieczne względem wartości NaN narzędzia matematyczne do powiększania uszczypnięciem
+ * względem punktu ogniskowego, ograniczania przesuwania z uwzględnieniem proporcji oraz przejść
+ * powiększenia po podwójnym dotknięciu w pełnoekranowej przeglądarce zdjęć.
  */
 object PhotoZoomMath {
 
@@ -17,8 +18,8 @@ object PhotoZoomMath {
     const val DOUBLE_TAP_SCALE = 2.6f
 
     /**
-     * Computes the actual rendered width and height of an image placed inside
-     * [containerWidth] x [containerHeight] using [androidx.compose.ui.layout.ContentScale.Fit].
+     * Oblicza rzeczywistą szerokość i wysokość obrazu umieszczonego wewnątrz
+     * [containerWidth] x [containerHeight] przy użyciu [androidx.compose.ui.layout.ContentScale.Fit].
      */
     fun computeFittedImageSize(
         containerWidth: Float,
@@ -36,8 +37,8 @@ object PhotoZoomMath {
     }
 
     /**
-     * Computes half-range pan bounds (maxOffsetX, maxOffsetY) for the zoomed image so
-     * users never pan into empty black voids beyond the fitted image edges.
+     * Oblicza połowy zakresów przesunięcia (maxOffsetX, maxOffsetY) dla powiększonego obrazu,
+     * aby użytkownik nie przesuwał go w puste czarne obszary poza krawędziami dopasowanego zdjęcia.
      */
     fun computePanBounds(
         scale: Float,
@@ -58,7 +59,8 @@ object PhotoZoomMath {
     }
 
     /**
-     * Clamps [rawOffset] safely into valid finite pan bounds, sanitizing any NaN/Infinite inputs.
+     * Bezpiecznie ogranicza [rawOffset] do prawidłowych, skończonych granic przesuwania,
+     * oczyszczając ewentualne wartości NaN lub nieskończone.
      */
     fun clampOffset(
         rawOffset: Offset,
@@ -88,8 +90,9 @@ object PhotoZoomMath {
     }
 
     /**
-     * Computes the next (scale, offset) during a pinch/pan gesture using true focal-point
-     * math so the pixel beneath the user's fingers stays anchored without drift or NaN blackouts.
+     * Oblicza kolejną parę (scale, offset) podczas gestu uszczypnięcia/przesuwania z użyciem
+     * transformacji względem punktu ogniskowego, aby piksel pod palcami pozostał zakotwiczony
+     * bez dryfu i błędów NaN.
      */
     fun computePinchAndPan(
         currentScale: Float,
@@ -129,14 +132,14 @@ object PhotoZoomMath {
         val nextScale = (safeCurrentScale * safeZoom).coerceIn(minScale, maxScale)
         val zoomDelta = nextScale / safeCurrentScale
 
-        // True focal-point transform: keeps the image point at `safeCentroid` pinned under the fingers.
+        // Transformacja względem punktu ogniskowego: utrzymuje punkt obrazu w `safeCentroid` pod palcami.
         val focalOffset = Offset(
             x = safeCurrentOffset.x * zoomDelta + (safeCentroid.x - center.x) * (1f - zoomDelta) + safePan.x,
             y = safeCurrentOffset.y * zoomDelta + (safeCentroid.y - center.y) * (1f - zoomDelta) + safePan.y
         )
 
         val nextOffset = if (nextScale <= MIN_SETTLED_SCALE) {
-            // Soft elastic damping while pinching below 1x; springs cleanly back to Offset.Zero on release.
+            // Miękkie elastyczne tłumienie przy zmniejszaniu poniżej 1x; po puszczeniu wraca do Offset.Zero.
             Offset(focalOffset.x * 0.25f, focalOffset.y * 0.25f)
         } else {
             clampOffset(
@@ -158,7 +161,8 @@ object PhotoZoomMath {
     }
 
     /**
-     * Computes target (scale, offset) for double-tap zooming centered around [tapOffset].
+     * Oblicza docelową parę (scale, offset) dla powiększenia podwójnym dotknięciem
+     * wyśrodkowanego wokół punktu [tapOffset].
      */
     fun computeDoubleTapTarget(
         currentScale: Float,
@@ -195,10 +199,10 @@ object PhotoZoomMath {
     }
 
     /**
-     * Maps a touch position in the zoomable container ([screenPoint]) back into normalized
-     * image coordinates `[0f..1f]` on the centered fitted image box (`fittedWidth` x `fittedHeight`),
-     * accounting for active GPU `graphicsLayer` [scale] and [offset] (TransformOrigin.Center).
-     * Returns `null` if the touch falls outside the image bounds (when [clampToImage] is false).
+     * Przelicza punkt dotyku w powiększalnym kontenerze ([screenPoint]) na znormalizowane
+     * współrzędne obrazu `[0f..1f]` na wyśrodkowanym dopasowanym prostokącie (`fittedWidth` x `fittedHeight`),
+     * uwzględniając aktywne wartości `graphicsLayer` [scale] oraz [offset] (TransformOrigin.Center).
+     * Zwraca `null`, gdy dotyk wypada poza granicami obrazu (gdy [clampToImage] ma wartość false).
      */
     fun screenPointToNormalizedImagePoint(
         screenPoint: Offset,
