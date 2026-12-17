@@ -19,8 +19,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Material Design 3 Aperture emblem using the Material Symbols Camera Aperture icon
- * inside a subtle tonal container.
+ * Emblemat Aperture w stylu Material Design 3 wykorzystujący ikonę przysłony aparatu
+ * Material Symbols wewnątrz subtelnego kontenera tonalnego.
  */
 @Composable
 fun ApertureBrandMark(
@@ -44,7 +44,7 @@ fun ApertureBrandMark(
 }
 
 /**
- * Material Design 3 status ring for the DCIM/Camera Folder Scanner.
+ * Pierścień stanu w stylu Material Design 3 dla skanera folderów DCIM/Camera.
  */
 @Composable
 fun ApertureStatusRing(
