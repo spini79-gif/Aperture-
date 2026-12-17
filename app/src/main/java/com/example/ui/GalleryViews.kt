@@ -288,7 +288,7 @@ fun VideoDurationBadge(
             }
             Icon(
                 imageVector = Icons.Filled.PlayArrow,
-                contentDescription = "Video",
+                contentDescription = "Film",
                 tint = Color.White,
                 modifier = Modifier.size(if (compactIconOnly) 11.dp else 14.dp)
             )
@@ -723,7 +723,7 @@ fun FolderHighlightsCarousel(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.Filled.Check,
-                                    contentDescription = "Selected folder",
+                                    contentDescription = "Wybrany folder",
                                     tint = MaterialTheme.colorScheme.onPrimary,
                                     modifier = Modifier.size(15.dp)
                                 )
@@ -737,14 +737,14 @@ fun FolderHighlightsCarousel(
                             .padding(12.dp)
                     ) {
                         Text(
-                            text = if (folder.isDefaultCameraRoot) "Camera" else folder.name,
+                            text = if (folder.isDefaultCameraRoot) "Aparat" else folder.name,
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                             color = Color.White,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "${folder.photoCount} item${if (folder.photoCount == 1) "" else "s"}",
+                            text = "${folder.photoCount} elem.",
                             style = MaterialTheme.typography.bodySmall,
                             color = Color.White.copy(alpha = 0.85f)
                         )
@@ -790,7 +790,7 @@ fun SubfolderFilterStrip(
                 modifier = Modifier.testTag("folder_chip_all")
             ) {
                 Text(
-                    text = "All ($totalPhotosCount)",
+                    text = "Wszystkie ($totalPhotosCount)",
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
                 )
@@ -1051,7 +1051,7 @@ private fun SelectionCheckBadge(
     ) {
         Icon(
             imageVector = if (isSelected) Icons.Filled.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
-            contentDescription = if (isSelected) "Selected" else "Not selected",
+            contentDescription = if (isSelected) "Zaznaczono" else "Niezaznaczone",
             tint = if (isSelected) MaterialTheme.colorScheme.primary else Color.White,
             modifier = Modifier.size(22.dp)
         )
@@ -1133,7 +1133,6 @@ private fun buildPhotoGridIndexMap(
     }
     return map
 }
-
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun PinchZoomTimelineGrid(
@@ -1702,7 +1701,8 @@ private fun PinchZoomTimelineGrid(
                 .zIndex(2f)
         ) {
             if (isDateSorted && zoomSteps.size >= 5) {
-                val tierLabels = listOf("1 Day", "Day", "Week", "Month", "1 Year")
+                val tierLabels = listOf("1 dzień", "Dzień", "Tydzień", "Miesiąc", "1 rok")
+                val tierTags = listOf("1_day", "day", "week", "month", "1_year")
                 Surface(
                     shape = RoundedCornerShape(50),
                     color = MaterialTheme.colorScheme.inverseSurface.copy(alpha = 0.92f),
@@ -1740,7 +1740,7 @@ private fun PinchZoomTimelineGrid(
                                             animateToLevel(idx, fromTap = true)
                                         }
                                     }
-                                    .testTag("zoom_tier_${label.lowercase().replace(" ", "_")}")
+                                    .testTag("zoom_tier_${tierTags[idx]}")
                             ) {
                                 Text(
                                     text = label,
@@ -1773,7 +1773,7 @@ private fun PinchZoomTimelineGrid(
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = "$activeColsHud col${if (activeColsHud == 1) "" else "s"}",
+                            text = "Kolumny: $activeColsHud",
                             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
                         )
                     }
@@ -2513,7 +2513,7 @@ private fun SelectableListRow(
                 ) {
                     Icon(
                         imageVector = Icons.Filled.PlayArrow,
-                        contentDescription = "Video",
+                        contentDescription = "Film",
                         tint = Color.White,
                         modifier = Modifier.size(18.dp)
                     )
