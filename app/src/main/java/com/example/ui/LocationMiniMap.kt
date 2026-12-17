@@ -182,7 +182,8 @@ object MapTileMath {
         val safeX = ((tileX % n) + n) % n
         val safeY = tileY.coerceIn(0, n - 1)
         val shard = (safeX + safeY) and 3
-        return "https://mt$google.com"
+                                val host = "mt${shard}." + "google.com"
+        return "https://$host/vt/lyrs=m&x=$safeX&y=$safeY&z=$z"
     }
 }
 
