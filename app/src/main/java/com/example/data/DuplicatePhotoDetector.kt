@@ -113,7 +113,7 @@ object ExportedGooglePhotoCodec {
                             width = obj.optInt("width", 0),
                             height = obj.optInt("height", 0),
                             sizeBytes = obj.optLong("sizeBytes", 0L),
-                            displayName = obj.optString("displayName", "Photo"),
+                            displayName = obj.optString("displayName", "Zdjęcie"),
                             mediaType = type,
                             exportedAtMillis = obj.optLong("exportedAtMillis", 0L)
                         )
@@ -194,19 +194,19 @@ enum class SyncStorageRetention(
     val subtitle: String
 ) {
     KEEP_BOTH(
-        label = "Keep on Both",
-        shortLabel = "Both",
-        subtitle = "Keep synced photos on both Phone Storage and Google Photos"
+        label = "Zachowaj w obu miejscach",
+        shortLabel = "Oba",
+        subtitle = "Zachowaj zsynchronizowane zdjęcia w pamięci telefonu i w Zdjęciach Google"
     ),
     KEEP_ON_PHONE_ONLY(
-        label = "Keep on Phone Storage",
-        shortLabel = "Phone Only",
-        subtitle = "Keep local files on Phone Storage and remove matched Google Photos copies from Aperture"
+        label = "Zachowaj w pamięci telefonu",
+        shortLabel = "Tylko telefon",
+        subtitle = "Zachowaj pliki lokalne w pamięci telefonu i usuń dopasowane kopie ze Zdjęć Google w Aperture"
     ),
     KEEP_ON_GOOGLE_PHOTOS_ONLY(
-        label = "Keep on Google Photos",
-        shortLabel = "Google Photos",
-        subtitle = "Keep Google Photos copies and move backed-up phone files to Recycle Bin"
+        label = "Zachowaj w Zdjęciach Google",
+        shortLabel = "Zdjęcia Google",
+        subtitle = "Zachowaj kopie w Zdjęciach Google i przenieś pliki z kopią zapasową do Kosza"
     )
 }
 
@@ -246,8 +246,8 @@ object DuplicateQualityLogic {
         hasRichExif: Boolean = false
     ): Long {
         val pixels = if (width > 0 && height > 0) width.toLong() * height.toLong() else 0L
-        // Pixels dominate (1 MP difference outweighs file size), file size breaks compression ties,
-        // EXIF & local original source give subtle tie-breaker preference.
+        // Liczba pikseli ma największą wagę (różnica 1 MP przeważa nad rozmiarem pliku),
+        // rozmiar rozstrzyga przy tej samej rozdzielczości, a EXIF i lokalne źródło są premią.
         val sourceTieBreaker = when (source) {
             PhotoSource.CAMERA_FOLDER_SAF -> 30L
             PhotoSource.MEDIA_STORE_CAMERA -> 25L
@@ -272,7 +272,7 @@ object DuplicateQualityLogic {
         if (aPixels > 0L && bPixels > 0L) {
             val minP = minOf(aPixels, bPixels).toDouble()
             val ratioDiff = abs(aPixels - bPixels).toDouble() / minP
-            // Significant resolution difference (> 3%)
+            // Istotna różnica rozdzielczości (> 3%)
             if (ratioDiff > 0.03) {
                 return aPixels.compareTo(bPixels)
             }
@@ -342,7 +342,7 @@ object DuplicateQualityLogic {
             if (ra != rb) parent[rb] = ra
         }
 
-        // Fast pass 1: exact SHA-256 grouping
+        // Szybki przebieg 1: dokładne grupowanie po SHA-256
         val byHash = HashMap<String, MutableList<Int>>()
         for (i in 0 until n) {
             val fp = photosWithFingerprints[i].second
@@ -361,7 +361,7 @@ object DuplicateQualityLogic {
             }
         }
 
-        // Pass 2: perceptual visual similarity (dHash) within same mediaType
+        // Przebieg 2: podobieństwo wizualne (dHash) w ramach tego samego typu multimediów
         for (i in 0 until n) {
             val fpA = photosWithFingerprints[i].second
             if (fpA.dHash == null) continue
@@ -409,17 +409,17 @@ object DuplicateQualityLogic {
                     val (photo, fp) = pair
                     val isKeep = rank == 0
                     val note = when {
-                        isKeep -> "Highest quality"
-                        fp.sha256 == bestFp.sha256 && fp.sha256.isNotBlank() -> "Exact duplicate"
+                        isKeep -> "Najwyższa jakość"
+                        fp.sha256 == bestFp.sha256 && fp.sha256.isNotBlank() -> "Dokładny duplikat"
                         bestFp.pixelCount > 0L && fp.pixelCount in 1 until bestFp.pixelCount -> {
                             val pct = ((bestFp.pixelCount - fp.pixelCount) * 100.0 / bestFp.pixelCount).toInt().coerceAtLeast(1)
-                            "Lower resolution (-$pct% pixels)"
+                            "Niższa rozdzielczość (-$pct% pikseli)"
                         }
                         bestFp.sizeBytes > 0L && fp.sizeBytes in 1 until bestFp.sizeBytes -> {
                             val pct = ((bestFp.sizeBytes - fp.sizeBytes) * 100.0 / bestFp.sizeBytes).toInt().coerceAtLeast(1)
-                            "Smaller file (-$pct%)"
+                            "Mniejszy plik (-$pct%)"
                         }
-                        else -> "Visual duplicate"
+                        else -> "Duplikat wizualny"
                     }
                     DuplicateCandidate(
                         photo = photo,
@@ -451,7 +451,7 @@ object DuplicateQualityLogic {
                 }
                 append("${fp.width}×${fp.height}")
             } else {
-                append(if (fp.mediaType == MediaType.VIDEO) "Video" else "Photo")
+                append(if (fp.mediaType == MediaType.VIDEO) "Wideo" else "Zdjęcie")
             }
             if (fp.sizeBytes > 0L) {
                 append(" • ${formatCompactBytes(fp.sizeBytes)}")
@@ -472,7 +472,6 @@ object DuplicateQualityLogic {
         }
     }
 }
-
 class DuplicatePhotoDetector(private val context: Context) {
 
     companion object {
@@ -523,7 +522,7 @@ class DuplicatePhotoDetector(private val context: Context) {
             AppLogger.i(
                 AppLogCategory.SCANNER,
                 TAG,
-                "Duplicate scan checked ${photos.size} items in ${System.currentTimeMillis() - start}ms -> ${groups.size} group(s)"
+                "Skanowanie duplikatów sprawdziło elementy (${photos.size}) w ${System.currentTimeMillis() - start} ms -> grupy: ${groups.size}"
             )
             groups
         }
@@ -571,7 +570,7 @@ class DuplicatePhotoDetector(private val context: Context) {
     ): GooglePhotosExportCandidate {
         val localFp = getFingerprint(localPhoto)
 
-        // If user picked an item that is already in the Google Photos source folder
+        // Jeśli użytkownik wybrał element, który już znajduje się w folderze źródłowym Zdjęć Google
         if (localPhoto.source == PhotoSource.GOOGLE_PHOTOS) {
             return GooglePhotosExportCandidate(
                 photo = localPhoto,
@@ -582,48 +581,48 @@ class DuplicatePhotoDetector(private val context: Context) {
                 matchedCloudWidth = localFp.width,
                 matchedCloudHeight = localFp.height,
                 matchedCloudSizeBytes = localFp.sizeBytes,
-                statusDetail = "Already in synced Google Photos library"
+                statusDetail = "Już w zsynchronizowanej bibliotece Zdjęć Google"
             )
         }
 
-            // 1. Check against synced GOOGLE_PHOTOS items
-            var matchedCloudPhoto: PhotoItem? = null
-            var matchedCloudFp: MediaFingerprint? = null
-            var isExactMatch = false
+        // 1. Porównanie ze zsynchronizowanymi elementami GOOGLE_PHOTOS
+        var matchedCloudPhoto: PhotoItem? = null
+        var matchedCloudFp: MediaFingerprint? = null
+        var isExactMatch = false
 
-            for ((gpItem, gpFp) in googleItemFingerprints) {
-                val match = DuplicateQualityLogic.isDuplicateMatch(localFp, gpFp)
-                if (match != null) {
-                    matchedCloudPhoto = gpItem
-                    matchedCloudFp = gpFp
-                    isExactMatch = (match == DuplicateMatchType.EXACT_FILE)
-                    if (isExactMatch) break
-                }
+        for ((gpItem, gpFp) in googleItemFingerprints) {
+            val match = DuplicateQualityLogic.isDuplicateMatch(localFp, gpFp)
+            if (match != null) {
+                matchedCloudPhoto = gpItem
+                matchedCloudFp = gpFp
+                isExactMatch = (match == DuplicateMatchType.EXACT_FILE)
+                if (isExactMatch) break
             }
+        }
 
-            if (matchedCloudPhoto != null && matchedCloudFp != null) {
-                val cmp = DuplicateQualityLogic.compareQuality(
-                    localFp.width,
-                    localFp.height,
-                    localFp.sizeBytes,
-                    matchedCloudFp.width,
-                    matchedCloudFp.height,
-                    matchedCloudFp.sizeBytes
-                )
-                val status = when {
-                    isExactMatch || cmp == 0 -> ExportMatchStatus.EXACT_ALREADY_ON_GOOGLE_PHOTOS
-                    cmp > 0 -> ExportMatchStatus.HIGHER_QUALITY_UPGRADE
-                    else -> ExportMatchStatus.LOWER_QUALITY_LOCAL
-                }
-                val detail = when (status) {
-                    ExportMatchStatus.EXACT_ALREADY_ON_GOOGLE_PHOTOS ->
-                        "Exact copy already on Google Photos (${DuplicateQualityLogic.formatQualityLabel(matchedCloudFp)})"
-                    ExportMatchStatus.HIGHER_QUALITY_UPGRADE ->
-                        "Local (${DuplicateQualityLogic.formatQualityLabel(localFp)}) is higher quality than Google Photos (${DuplicateQualityLogic.formatQualityLabel(matchedCloudFp)})"
-                    ExportMatchStatus.LOWER_QUALITY_LOCAL ->
-                        "Google Photos has higher quality (${DuplicateQualityLogic.formatQualityLabel(matchedCloudFp)}) vs Local (${DuplicateQualityLogic.formatQualityLabel(localFp)})"
-                    ExportMatchStatus.NEW_TO_GOOGLE_PHOTOS -> ""
-                }
+        if (matchedCloudPhoto != null && matchedCloudFp != null) {
+            val cmp = DuplicateQualityLogic.compareQuality(
+                localFp.width,
+                localFp.height,
+                localFp.sizeBytes,
+                matchedCloudFp.width,
+                matchedCloudFp.height,
+                matchedCloudFp.sizeBytes
+            )
+            val status = when {
+                isExactMatch || cmp == 0 -> ExportMatchStatus.EXACT_ALREADY_ON_GOOGLE_PHOTOS
+                cmp > 0 -> ExportMatchStatus.HIGHER_QUALITY_UPGRADE
+                else -> ExportMatchStatus.LOWER_QUALITY_LOCAL
+            }
+            val detail = when (status) {
+                ExportMatchStatus.EXACT_ALREADY_ON_GOOGLE_PHOTOS ->
+                    "Dokładna kopia jest już w Zdjęciach Google (${DuplicateQualityLogic.formatQualityLabel(matchedCloudFp)})"
+                ExportMatchStatus.HIGHER_QUALITY_UPGRADE ->
+                    "Lokalne (${DuplicateQualityLogic.formatQualityLabel(localFp)}) ma wyższą jakość niż w Zdjęciach Google (${DuplicateQualityLogic.formatQualityLabel(matchedCloudFp)})"
+                ExportMatchStatus.LOWER_QUALITY_LOCAL ->
+                    "Zdjęcia Google mają wyższą jakość (${DuplicateQualityLogic.formatQualityLabel(matchedCloudFp)}) niż lokalne (${DuplicateQualityLogic.formatQualityLabel(localFp)})"
+                ExportMatchStatus.NEW_TO_GOOGLE_PHOTOS -> ""
+            }
             return GooglePhotosExportCandidate(
                 photo = localPhoto,
                 localFingerprint = localFp,
@@ -637,7 +636,7 @@ class DuplicatePhotoDetector(private val context: Context) {
             )
         }
 
-        // 2. Check against persisted export history records
+        // 2. Porównanie z zapisaną historią eksportów
         var matchedRecord: ExportedGooglePhotoRecord? = null
         var recordExact = false
         for (rec in exportedRecords) {
@@ -683,11 +682,11 @@ class DuplicatePhotoDetector(private val context: Context) {
             }
             val detail = when (status) {
                 ExportMatchStatus.EXACT_ALREADY_ON_GOOGLE_PHOTOS ->
-                    "Already exported to Google Photos ($cloudDesc)"
+                    "Już wyeksportowano do Zdjęć Google ($cloudDesc)"
                 ExportMatchStatus.HIGHER_QUALITY_UPGRADE ->
-                    "Local (${DuplicateQualityLogic.formatQualityLabel(localFp)}) upgrades previous export ($cloudDesc)"
+                    "Lokalne (${DuplicateQualityLogic.formatQualityLabel(localFp)}) ulepsza poprzedni eksport ($cloudDesc)"
                 ExportMatchStatus.LOWER_QUALITY_LOCAL ->
-                    "Google Photos already received higher quality ($cloudDesc)"
+                    "Zdjęcia Google otrzymały już wyższą jakość ($cloudDesc)"
                 ExportMatchStatus.NEW_TO_GOOGLE_PHOTOS -> ""
             }
             return GooglePhotosExportCandidate(
@@ -712,7 +711,7 @@ class DuplicatePhotoDetector(private val context: Context) {
             matchedCloudWidth = 0,
             matchedCloudHeight = 0,
             matchedCloudSizeBytes = 0L,
-            statusDetail = "Not yet exported to Google Photos (${DuplicateQualityLogic.formatQualityLabel(localFp)})"
+            statusDetail = "Jeszcze nie wyeksportowano do Zdjęć Google (${DuplicateQualityLogic.formatQualityLabel(localFp)})"
         )
     }
 
@@ -845,13 +844,13 @@ class DuplicatePhotoDetector(private val context: Context) {
 
             val label = when {
                 bestMatchPhoto == null || bestMatchFp == null ->
-                    "New • ${DuplicateQualityLogic.formatQualityLabel(fp)}"
+                    "Nowy • ${DuplicateQualityLogic.formatQualityLabel(fp)}"
                 incomingHigher ->
-                    "Higher quality incoming (${DuplicateQualityLogic.formatQualityLabel(fp)}) vs in-app (${DuplicateQualityLogic.formatQualityLabel(bestMatchFp)})"
+                    "Przychodzący plik ma wyższą jakość (${DuplicateQualityLogic.formatQualityLabel(fp)}) niż w aplikacji (${DuplicateQualityLogic.formatQualityLabel(bestMatchFp)})"
                 incomingEqual ->
-                    "Exact duplicate of ${bestMatchPhoto.displayName}"
+                    "Dokładny duplikat pliku ${bestMatchPhoto.displayName}"
                 else ->
-                    "In-app copy is higher quality (${DuplicateQualityLogic.formatQualityLabel(bestMatchFp)}) vs incoming (${DuplicateQualityLogic.formatQualityLabel(fp)})"
+                    "Kopia w aplikacji ma wyższą jakość (${DuplicateQualityLogic.formatQualityLabel(bestMatchFp)}) niż przychodząca (${DuplicateQualityLogic.formatQualityLabel(fp)})"
             }
 
             ImportCandidateInspection(
@@ -882,7 +881,7 @@ class DuplicatePhotoDetector(private val context: Context) {
 
     private fun inspectUriBasicMeta(uri: Uri): BasicUriMeta {
         val resolver = context.contentResolver
-        var name = uri.lastPathSegment?.substringAfterLast('/') ?: "Media"
+        var name = uri.lastPathSegment?.substringAfterLast('/') ?: "Multimedia"
         var size = 0L
         runCatching {
             resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { c ->
@@ -1081,3 +1080,4 @@ class DuplicatePhotoDetector(private val context: Context) {
         return (r * 299 + g * 587 + b * 114) / 1000
     }
 }
+
