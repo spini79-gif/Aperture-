@@ -200,9 +200,9 @@ fun GooglePhotosSyncSheet(
                 )
                 Text(
                     text = if (summary.lastSyncMillis > 0L) {
-                        "Last synced ${Formatters.formatDateTime(summary.lastSyncMillis)}"
+                        "Ostatnia synchronizacja: ${Formatters.formatDateTime(summary.lastSyncMillis)}"
                     } else {
-                        "Compare local camera photos & Google Photos library"
+                        "Porównaj lokalne zdjęcia z aparatu z biblioteką Zdjęć Google"
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -256,9 +256,9 @@ fun GooglePhotosSyncSheet(
                             }
                             Text(
                                 text = if (showSyncFinishedCard) {
-                                    "Sync complete"
+                                    "Synchronizacja zakończona"
                                 } else {
-                                    summary.syncPhaseLabel.ifBlank { "Syncing library & checking duplicates…" }
+                                    summary.syncPhaseLabel.ifBlank { "Synchronizowanie biblioteki i sprawdzanie duplikatów…" }
                                 },
                                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
                                 color = MaterialTheme.colorScheme.onSurface,
@@ -271,7 +271,7 @@ fun GooglePhotosSyncSheet(
                             text = if (summary.syncTotalCount > 0 || showSyncFinishedCard) {
                                 "${(animatedSyncProgress * 100f).roundToInt()}%"
                             } else {
-                                "Working…"
+                                "Przetwarzanie…"
                             },
                             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.primary
@@ -294,9 +294,9 @@ fun GooglePhotosSyncSheet(
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = if (showSyncFinishedCard) {
-                                "Checked ${summary.syncTotalCount} step(s) • Review storage & duplicates below"
+                                "Sprawdzono kroki: ${summary.syncTotalCount} • Przejrzyj pamięć i duplikaty poniżej"
                             } else {
-                                "${summary.syncProcessedCount} of ${summary.syncTotalCount} items analyzed"
+                                "Przeanalizowano: ${summary.syncProcessedCount} z ${summary.syncTotalCount}"
                             },
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -324,12 +324,12 @@ fun GooglePhotosSyncSheet(
         ) {
             SyncMetricTile(
                 value = "${summary.syncedLibraryCount}",
-                label = "In Photos",
+                label = "W Zdjęciach",
                 modifier = Modifier.weight(1f)
             )
             SyncMetricTile(
                 value = "${summary.backedUpLocalCount}",
-                label = "Matched",
+                label = "Dopasowane",
                 modifier = Modifier.weight(1f)
             )
         }
@@ -340,13 +340,13 @@ fun GooglePhotosSyncSheet(
         ) {
             SyncMetricTile(
                 value = "${summary.pendingUploadCount}",
-                label = "New to Export",
+                label = "Nowe do eksportu",
                 highlight = summary.pendingUploadCount > 0,
                 modifier = Modifier.weight(1f)
             )
             SyncMetricTile(
                 value = "${summary.upgradesAvailableCount}",
-                label = "HQ Upgrades",
+                label = "Wyższa jakość",
                 highlight = summary.upgradesAvailableCount > 0,
                 modifier = Modifier.weight(1f)
             )
@@ -355,9 +355,9 @@ fun GooglePhotosSyncSheet(
         Spacer(modifier = Modifier.height(14.dp))
 
         val activePolicies = buildList {
-            if (keepHigherQualityOnGooglePhotos) add("Keep highest quality")
-            if (skipDuplicatesOnGooglePhotos) add("Skip exact duplicates")
-            if (autoSyncCheck) add("Auto-check scans")
+            if (keepHigherQualityOnGooglePhotos) add("Zachowuj najlepszą jakość")
+            if (skipDuplicatesOnGooglePhotos) add("Pomijaj dokładne duplikaty")
+            if (autoSyncCheck) add("Auto-sprawdzanie po skanie")
         }
         Surface(
             onClick = onOpenSettings,
@@ -382,13 +382,13 @@ fun GooglePhotosSyncSheet(
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Sync policies (Settings)",
+                        text = "Reguły synchronizacji (Ustawienia)",
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = if (activePolicies.isEmpty()) {
-                            "All filters disabled • Tap to configure in Settings"
+                            "Wszystkie filtry wyłączone • Dotknij, aby skonfigurować w Ustawieniach"
                         } else {
                             activePolicies.joinToString(" • ")
                         },
@@ -427,7 +427,7 @@ fun GooglePhotosSyncSheet(
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 if (summary.isSyncing) {
-                    "Syncing library & checking duplicates…"
+                    "Synchronizowanie biblioteki i sprawdzanie duplikatów…"
                 } else {
                     stringResource(R.string.action_sync_google_photos_now)
                 }
@@ -452,7 +452,7 @@ fun GooglePhotosSyncSheet(
             val exportCount = summary.pendingUploadCount + summary.upgradesAvailableCount
             Text(
                 if (exportCount > 0) {
-                    "Export $exportCount New / Upgrade Item(s)"
+                    "Eksportuj nowe / wyższej jakości ($exportCount)"
                 } else {
                     stringResource(R.string.action_export_google_photos)
                 }
@@ -500,16 +500,16 @@ fun GooglePhotosSyncSheet(
                     val selected = option == syncStorageRetention
                     val optionDetail = when (option) {
                         SyncStorageRetention.KEEP_BOTH ->
-                            "Keep synced photos in both Phone Storage and Google Photos"
+                            "Zachowaj zsynchronizowane zdjęcia w pamięci telefonu i w Zdjęciach Google"
                         SyncStorageRetention.KEEP_ON_PHONE_ONLY ->
                             if (summary.matchedGooglePhotoIds.isNotEmpty()) {
-                                "${summary.matchedGooglePhotoIds.size} matched Google Photos copy(ies) removable (${Formatters.formatFileSize(summary.matchedGooglePhotosReclaimableBytes)})"
+                                "Do usunięcia ze Zdjęć Google: ${summary.matchedGooglePhotoIds.size} (${Formatters.formatFileSize(summary.matchedGooglePhotosReclaimableBytes)})"
                             } else {
                                 option.subtitle
                             }
                         SyncStorageRetention.KEEP_ON_GOOGLE_PHOTOS_ONLY ->
                             if (summary.backedUpLocalPhotoIds.isNotEmpty()) {
-                                "${summary.backedUpLocalPhotoIds.size} backed-up phone file(s) removable (${Formatters.formatFileSize(summary.backedUpLocalReclaimableBytes)})"
+                                "Do usunięcia z telefonu (mają kopię): ${summary.backedUpLocalPhotoIds.size} (${Formatters.formatFileSize(summary.backedUpLocalReclaimableBytes)})"
                             } else {
                                 option.subtitle
                             }
@@ -596,9 +596,9 @@ fun GooglePhotosSyncSheet(
                 ) {
                     Text(
                         text = when {
-                            syncStorageRetention == SyncStorageRetention.KEEP_BOTH -> "Apply: Keep on Both"
-                            applyCount > 0 -> "Apply: ${syncStorageRetention.shortLabel} (Remove $applyCount)"
-                            else -> "Save Policy: ${syncStorageRetention.label}"
+                            syncStorageRetention == SyncStorageRetention.KEEP_BOTH -> "Zastosuj: zachowaj w obu miejscach"
+                            applyCount > 0 -> "Zastosuj: ${syncStorageRetention.shortLabel} (usuń $applyCount)"
+                            else -> "Zapisz regułę: ${syncStorageRetention.label}"
                         }
                     )
                 }
@@ -632,17 +632,17 @@ fun GooglePhotosSyncSheet(
                                 summary.lowerQualityLocalCount
                             )
                             Text(
-                                text = "$totalOffer lower-quality duplicate(s) detected",
+                                text = "Wykryto duplikaty niższej jakości: $totalOffer",
                                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                                 color = MaterialTheme.colorScheme.onTertiaryContainer
                             )
                             val detailText = buildString {
-                                append("Keeps highest quality photo across Phone Storage & Google Photos")
+                                append("Zachowuje zdjęcie najlepszej jakości z telefonu i Zdjęć Google")
                                 if (summary.lowerQualityPhoneCount > 0 || summary.lowerQualityGooglePhotosCount > 0) {
-                                    append(" (${summary.lowerQualityPhoneCount} phone, ${summary.lowerQualityGooglePhotosCount} Google Photos)")
+                                    append(" (${summary.lowerQualityPhoneCount} w telefonie, ${summary.lowerQualityGooglePhotosCount} w Zdjęciach Google)")
                                 }
                                 if (summary.reclaimableDuplicateBytes > 0L) {
-                                    append(" • Save ${Formatters.formatFileSize(summary.reclaimableDuplicateBytes)}")
+                                    append(" • Zysk: ${Formatters.formatFileSize(summary.reclaimableDuplicateBytes)}")
                                 }
                             }
                             Text(
@@ -681,7 +681,7 @@ fun GooglePhotosSyncSheet(
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = "Keep Best (${summary.lowerQualityDuplicateCount})",
+                                    text = "Najlepsze (${summary.lowerQualityDuplicateCount})",
                                     maxLines = 1
                                 )
                             }
@@ -700,7 +700,7 @@ fun GooglePhotosSyncSheet(
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Full View", maxLines = 1)
+                            Text("Pełny widok", maxLines = 1)
                         }
                     }
                 }
@@ -721,13 +721,13 @@ fun GooglePhotosSyncSheet(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "Duplicate Photos (${duplicateGroups.size})",
+                    text = "Duplikaty zdjęć (${duplicateGroups.size})",
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 if (duplicateGroups.isNotEmpty()) {
                     TextButton(onClick = onReviewDuplicates) {
-                        Text("Full Screen")
+                        Text("Pełny ekran")
                     }
                 }
             }
@@ -740,9 +740,9 @@ fun GooglePhotosSyncSheet(
                 ) {
                     Text(
                         text = if (hasScannedDuplicates) {
-                            "No duplicate photos found across Phone Storage & Google Photos."
+                            "Nie znaleziono duplikatów w pamięci telefonu ani w Zdjęciach Google."
                         } else {
-                            "Tap \"Sync Check Now\" above to scan for duplicates across Phone Storage & Google Photos."
+                            "Dotknij „Sprawdź synchronizację” powyżej, aby przeskanować pamięć telefonu i Zdjęcia Google."
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -772,7 +772,7 @@ fun GooglePhotosSyncSheet(
                         shape = RoundedCornerShape(50),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("View all ${duplicateGroups.size} duplicate groups")
+                        Text("Zobacz wszystkie grupy duplikatów (${duplicateGroups.size})")
                     }
                 }
             }
@@ -796,7 +796,7 @@ fun GooglePhotosSyncSheet(
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Open Photos", maxLines = 1)
+                        Text("Otwórz Zdjęcia", maxLines = 1)
                     }
                 }
                 if (onOpenCloudMediaSettings != null) {
@@ -811,7 +811,7 @@ fun GooglePhotosSyncSheet(
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Cloud Access", maxLines = 1)
+                        Text("Dostęp w chmurze", maxLines = 1)
                     }
                 }
             }
@@ -824,33 +824,33 @@ fun GooglePhotosSyncSheet(
     if (activePending != null) {
         val dialogTitle = when (activePending) {
             InlineSyncPendingAction.AllLowerQuality ->
-                "Delete ${summary.lowerQualityDuplicateCount} lower-quality duplicate(s)?"
+                "Usunąć duplikaty niższej jakości (${summary.lowerQualityDuplicateCount})?"
             is InlineSyncPendingAction.ApplyRetention ->
                 when (activePending.retention) {
                     SyncStorageRetention.KEEP_ON_PHONE_ONLY ->
-                        "Keep on Phone Storage & remove ${activePending.targetCount} Google Photos copy(ies)?"
+                        "Zachować w telefonie i usunąć kopie ze Zdjęć Google (${activePending.targetCount})?"
                     SyncStorageRetention.KEEP_ON_GOOGLE_PHOTOS_ONLY ->
-                        "Keep on Google Photos & remove ${activePending.targetCount} backed-up phone file(s)?"
-                    SyncStorageRetention.KEEP_BOTH -> "Keep on Both?"
+                        "Zachować w Zdjęciach Google i usunąć pliki z telefonu (${activePending.targetCount})?"
+                    SyncStorageRetention.KEEP_BOTH -> "Zachować w obu miejscach?"
                 }
             is InlineSyncPendingAction.CleanSingleGroup ->
-                "Remove ${activePending.removeCount} selected duplicate copy(ies)?"
+                "Usunąć zaznaczone kopie duplikatów (${activePending.removeCount})?"
         }
 
         val dialogBody = when (activePending) {
             InlineSyncPendingAction.AllLowerQuality ->
-                "Aperture will keep the highest-quality copy across Phone Storage and Google Photos in all ${summary.duplicateGroupCount} group(s) (${Formatters.formatFileSize(summary.reclaimableDuplicateBytes)})."
+                "Aperture zachowa kopię najwyższej jakości z pamięci telefonu i Zdjęć Google we wszystkich grupach (${summary.duplicateGroupCount}, oszczędność: ${Formatters.formatFileSize(summary.reclaimableDuplicateBytes)})."
             is InlineSyncPendingAction.ApplyRetention ->
                 when (activePending.retention) {
                     SyncStorageRetention.KEEP_ON_PHONE_ONLY ->
-                        "Removes ${activePending.targetCount} matched Google Photos copy(ies) (${Formatters.formatFileSize(activePending.bytes)}) while keeping all local Phone Storage originals safe."
+                        "Usuwa dopasowane kopie ze Zdjęć Google (${activePending.targetCount}, ${Formatters.formatFileSize(activePending.bytes)}) i zachowuje wszystkie lokalne oryginały w pamięci telefonu."
                     SyncStorageRetention.KEEP_ON_GOOGLE_PHOTOS_ONLY ->
-                        "Moves ${activePending.targetCount} already-backed-up local phone file(s) (${Formatters.formatFileSize(activePending.bytes)}) to Recycle Bin while keeping Google Photos copies and all unbacked-up phone photos safe."
+                        "Przenosi do Kosza pliki z telefonu mające już kopię zapasową (${activePending.targetCount}, ${Formatters.formatFileSize(activePending.bytes)}), zachowując kopie w Zdjęciach Google i niewysłane zdjęcia lokalne."
                     SyncStorageRetention.KEEP_BOTH ->
-                        "Keeps synced copies in both locations."
+                        "Zachowuje zsynchronizowane kopie w obu lokalizacjach."
                 }
             is InlineSyncPendingAction.CleanSingleGroup ->
-                "Unchecked copies in this duplicate group will be removed while keeping your chosen copy(ies) safe."
+                "Niezaznaczone kopie w tej grupie duplikatów zostaną usunięte, a wybrane kopie pozostaną bezpieczne."
         }
 
         AlertDialog(
@@ -929,7 +929,6 @@ fun GooglePhotosSyncSheet(
         )
     }
 }
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun InlineSyncDuplicateGroupCard(
@@ -978,9 +977,9 @@ private fun InlineSyncDuplicateGroupCard(
                 ) {
                     Text(
                         text = if (group.matchType == DuplicateMatchType.EXACT_FILE) {
-                            "Exact Match (${group.items.size})"
+                            "Dokładne dopasowanie (${group.items.size})"
                         } else {
-                            "Quality Variants (${group.items.size})"
+                            "Warianty jakości (${group.items.size})"
                         },
                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                         color = if (group.matchType == DuplicateMatchType.EXACT_FILE) {
@@ -992,7 +991,7 @@ private fun InlineSyncDuplicateGroupCard(
                     )
                 }
                 Text(
-                    text = "Save ${Formatters.formatFileSize(group.reclaimableBytes)}",
+                    text = "Zysk: ${Formatters.formatFileSize(group.reclaimableBytes)}",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -1046,7 +1045,7 @@ private fun InlineSyncDuplicateGroupCard(
                                 }
                             ) {
                                 Text(
-                                    text = if (isGooglePhotos) "Google Photos" else "Phone Storage",
+                                    text = if (isGooglePhotos) "Zdjęcia Google" else "Pamięć telefonu",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = if (isGooglePhotos) {
                                         MaterialTheme.colorScheme.onTertiaryContainer
@@ -1062,7 +1061,7 @@ private fun InlineSyncDuplicateGroupCard(
                                     color = MaterialTheme.colorScheme.primaryContainer
                                 ) {
                                     Text(
-                                        text = "Best",
+                                        text = "Najlepsza",
                                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                                         modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
@@ -1184,7 +1183,7 @@ private fun InlineSyncDuplicateGroupCard(
                     ),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Remove $removeCount Selected Copy(ies)")
+                    Text("Usuń zaznaczone kopie ($removeCount)")
                 }
             }
         }
@@ -1338,7 +1337,7 @@ fun GooglePhotosExportSheet(
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold)
                 )
                 Text(
-                    text = "Checked ${analysis.totalCount} item(s) against Google Photos",
+                    text = "Sprawdzono ze Zdjęciami Google: ${analysis.totalCount} elem.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1352,17 +1351,17 @@ fun GooglePhotosExportSheet(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             ExportCountPill(
-                text = "${analysis.newCount} New",
+                text = "Nowe: ${analysis.newCount}",
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer
             )
             ExportCountPill(
-                text = "${analysis.upgradeCount} HQ Upgrades",
+                text = "Wyższa jakość: ${analysis.upgradeCount}",
                 containerColor = MaterialTheme.colorScheme.tertiaryContainer,
                 contentColor = MaterialTheme.colorScheme.onTertiaryContainer
             )
             ExportCountPill(
-                text = "${analysis.exactDuplicateCount + analysis.lowerQualityLocalCount} Matched",
+                text = "Dopasowane: ${analysis.exactDuplicateCount + analysis.lowerQualityLocalCount}",
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 contentColor = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -1377,11 +1376,11 @@ fun GooglePhotosExportSheet(
         ) {
             Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) {
                 SyncPolicySwitchRow(
-                    title = "Skip lower-quality local duplicates",
+                    title = "Pomijaj lokalne duplikaty niższej jakości",
                     subtitle = if (defaultKeepHigherQuality) {
-                        "Uncheck lower-res local copies when Google Photos already holds higher quality"
+                        "Odznacz lokalne kopie niższej rozdzielczości, gdy w Zdjęciach Google jest lepsza"
                     } else {
-                        "Keep higher quality on Google Photos & exclude lower-res local copies"
+                        "Zachowaj wyższą jakość w Zdjęciach Google i wyklucz słabsze kopie lokalne"
                     },
                     checked = excludeLowerQualityLocal,
                     onCheckedChange = { checked ->
@@ -1391,11 +1390,11 @@ fun GooglePhotosExportSheet(
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 SyncPolicySwitchRow(
-                    title = "Skip exact duplicates (${analysis.exactDuplicateCount})",
+                    title = "Pomijaj dokładne duplikaty (${analysis.exactDuplicateCount})",
                     subtitle = if (defaultSkipDuplicates) {
-                        "Uncheck files already matched identically on Google Photos"
+                        "Odznacz pliki identyczne z zapisanymi już w Zdjęciach Google"
                     } else {
-                        "Exclude exact duplicates already backed up to Google Photos"
+                        "Wyklucz dokładne duplikaty obecne już w Zdjęciach Google"
                     },
                     checked = excludeExactDuplicates,
                     onCheckedChange = { checked ->
@@ -1406,8 +1405,8 @@ fun GooglePhotosExportSheet(
                 if (lowerQualityLocalItems.isNotEmpty()) {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     SyncPolicySwitchRow(
-                        title = "Delete ${lowerQualityLocalItems.size} lower-quality local copy(ies)",
-                        subtitle = "Keep the higher quality photo on Google Photos & move lower-res local duplicates to Recycle Bin",
+                        title = "Usuń lokalne kopie niższej jakości (${lowerQualityLocalItems.size})",
+                        subtitle = "Zachowaj zdjęcie wyższej jakości w Zdjęciach Google i przenieś słabsze kopie lokalne do Kosza",
                         checked = trashLowerQualityLocalCopies,
                         onCheckedChange = { trashLowerQualityLocalCopies = it }
                     )
@@ -1436,7 +1435,7 @@ fun GooglePhotosExportSheet(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "Select all files (${selectedCandidates.size}/${analysis.candidates.size})",
+                text = "Zaznacz wszystkie pliki (${selectedCandidates.size}/${analysis.candidates.size})",
                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.primary
             )
@@ -1513,7 +1512,7 @@ fun GooglePhotosExportSheet(
                             ) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.OpenInNew,
-                                    contentDescription = "Open old Google Photos copy",
+                                    contentDescription = "Otwórz starszą kopię w Zdjęciach Google",
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(18.dp)
                                 )
@@ -1560,11 +1559,11 @@ fun GooglePhotosExportSheet(
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     if (selectedCandidates.isNotEmpty()) {
-                        "Export (${selectedCandidates.size})"
+                        "Eksportuj (${selectedCandidates.size})"
                     } else if (trashLowerQualityLocalCopies && lowerQualityLocalItems.isNotEmpty()) {
-                        "Clean Local (${lowerQualityLocalItems.size})"
+                        "Wyczyść lokalne (${lowerQualityLocalItems.size})"
                     } else {
-                        "Nothing Selected"
+                        "Nic nie zaznaczono"
                     }
                 )
             }
@@ -1648,7 +1647,7 @@ fun GooglePhotosImportDuplicateSheet(
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold)
                 )
                 Text(
-                    text = "${analysis.duplicateCount} duplicate(s) detected • ${analysis.uniqueCount} new item(s)",
+                    text = "Wykryte duplikaty: ${analysis.duplicateCount} • nowe: ${analysis.uniqueCount}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1658,22 +1657,22 @@ fun GooglePhotosImportDuplicateSheet(
         Spacer(modifier = Modifier.height(14.dp))
 
         ImportPolicyOptionCard(
-            title = "Keep highest quality (Recommended)",
-            subtitle = "Import new items + ${analysis.higherQualityIncomingCount} higher-res upgrade(s); skip lower-res duplicates.",
+            title = "Zachowaj najlepszą jakość (zalecane)",
+            subtitle = "Importuj nowe elementy i wersje wyższej rozdzielczości (${analysis.higherQualityIncomingCount}); pomiń słabsze duplikaty.",
             selected = selectedPolicy == ImportDuplicatePolicy.KEEP_HIGHER_QUALITY,
             onClick = { selectedPolicy = ImportDuplicatePolicy.KEEP_HIGHER_QUALITY }
         )
         Spacer(modifier = Modifier.height(8.dp))
         ImportPolicyOptionCard(
-            title = "Skip all duplicates",
-            subtitle = "Import only the ${analysis.uniqueCount} new item(s) not already in Aperture.",
+            title = "Pomiń wszystkie duplikaty",
+            subtitle = "Importuj wyłącznie nowe elementy (${analysis.uniqueCount}), których nie ma jeszcze w Aperture.",
             selected = selectedPolicy == ImportDuplicatePolicy.SKIP_DUPLICATES,
             onClick = { selectedPolicy = ImportDuplicatePolicy.SKIP_DUPLICATES }
         )
         Spacer(modifier = Modifier.height(8.dp))
         ImportPolicyOptionCard(
-            title = "Import all selected (${selectedUris.size})",
-            subtitle = "Keep both existing phone storage photos and imported copies.",
+            title = "Importuj wszystkie zaznaczone (${selectedUris.size})",
+            subtitle = "Zachowaj zarówno zdjęcia z pamięci telefonu, jak i zaimportowane kopie.",
             selected = selectedPolicy == ImportDuplicatePolicy.IMPORT_ALL,
             onClick = { selectedPolicy = ImportDuplicatePolicy.IMPORT_ALL }
         )
@@ -1695,7 +1694,7 @@ fun GooglePhotosImportDuplicateSheet(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "Offer to delete replaced lower-quality phone copy(ies)",
+                    text = "Zaproponuj usunięcie zastąpionych kopii niższej jakości z telefonu",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -1739,7 +1738,7 @@ fun GooglePhotosImportDuplicateSheet(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "Select all files (${selectedUris.size}/${analysis.candidates.size})",
+                text = "Zaznacz wszystkie pliki (${selectedUris.size}/${analysis.candidates.size})",
                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.primary
             )
@@ -1847,7 +1846,7 @@ fun GooglePhotosImportDuplicateSheet(
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Import (${selectedUris.size})")
+                Text("Importuj (${selectedUris.size})")
             }
         }
         Spacer(modifier = Modifier.height(12.dp))
