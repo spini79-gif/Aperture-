@@ -373,7 +373,7 @@ fun ApertureApp(viewModel: GalleryViewModel) {
     val launchStockCamera = {
         val opened = Formatters.openPhoneCameraApp(context)
         if (!opened) {
-            viewModel.showBannerMessage("No camera app available on this device")
+            viewModel.showBannerMessage("Brak aplikacji aparatu na tym urządzeniu")
         }
     }
 
@@ -826,7 +826,6 @@ fun ApertureApp(viewModel: GalleryViewModel) {
                                         onOpenSettings = { showSettingsOverlay = true }
                                     )
                                 }
-
                                 AnimatedVisibility(
                                     visible = uiState.hasActiveSmartSearch &&
                                         uiState.destination == MainDestination.GALLERY &&
@@ -1396,7 +1395,7 @@ fun ApertureApp(viewModel: GalleryViewModel) {
         val subtitle = if (activeBatchPhotos.size == 1) {
             activeBatchPhotos.first().displayName
         } else {
-            "${activeBatchPhotos.size} items selected"
+            "Zaznaczono: ${activeBatchPhotos.size} elem."
         }
         ModalBottomSheet(
             onDismissRequest = {
@@ -1671,7 +1670,6 @@ fun ApertureApp(viewModel: GalleryViewModel) {
         )
     }
 }
-
 @Composable
 private fun FloatingBottomDockContainer(
     uiState: GalleryUiState,
@@ -1833,7 +1831,7 @@ private fun FloatingBottomDockContainer(
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
-                                        text = "Share",
+                                        text = "Udostępnij",
                                         style = MaterialTheme.typography.labelLarge,
                                         maxLines = 1
                                     )
@@ -2329,7 +2327,7 @@ private fun SelectionFileOperationsSheet(
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = buildString {
-                append("${selectedPhotos.size} item${if (selectedPhotos.size == 1) "" else "s"} selected")
+                append("Zaznaczono: ${selectedPhotos.size} elem.")
                 if (totalBytes > 0L) {
                     append("  •  ")
                     append(Formatters.formatFileSize(totalBytes))
@@ -2344,28 +2342,28 @@ private fun SelectionFileOperationsSheet(
             FileOperationRow(
                 icon = Icons.Filled.ContentCopy,
                 title = stringResource(R.string.action_copy_to),
-                subtitle = "Keep originals and save copies into another folder",
+                subtitle = "Zachowaj oryginały i zapisz kopie w innym folderze",
                 onClick = onCopyTo,
                 testTag = "sheet_file_op_copy_to"
             )
             FileOperationRow(
                 icon = Icons.AutoMirrored.Filled.DriveFileMove,
                 title = stringResource(R.string.action_move_to),
-                subtitle = "Transfer selected items to another folder",
+                subtitle = "Przenieś zaznaczone elementy do innego folderu",
                 onClick = onMoveTo,
                 testTag = "sheet_file_op_move_to"
             )
             FileOperationRow(
                 icon = Icons.Filled.Lock,
                 title = stringResource(R.string.action_move_to_vault),
-                subtitle = "Hide behind Locked Folder authentication",
+                subtitle = "Ukryj za blokadą Zablokowanego folderu",
                 onClick = onLockSelected,
                 testTag = "sheet_file_op_lock"
             )
             FileOperationRow(
                 icon = Icons.Filled.CloudUpload,
                 title = stringResource(R.string.action_export_google_photos),
-                subtitle = "Back up or share selected items to Google Photos",
+                subtitle = "Zapisz kopię lub udostępnij zaznaczone elementy w Zdjęciach Google",
                 onClick = onExportGooglePhotos,
                 testTag = "sheet_file_op_export_google"
             )
@@ -2384,9 +2382,9 @@ private fun SelectionFileOperationsSheet(
                         stringResource(R.string.action_print_photos, printablePhotoCount)
                     },
                     subtitle = if (printablePhotoCount == 1) {
-                        "Send photo to Android print service"
+                        "Wyślij zdjęcie do usługi drukowania Androida"
                     } else {
-                        "Print $printablePhotoCount selected photos as a multi-page document"
+                        "Drukuj zaznaczone zdjęcia ($printablePhotoCount) jako dokument wielostronicowy"
                     },
                     onClick = onPrintSelected,
                     testTag = "sheet_file_op_print"
@@ -2396,14 +2394,14 @@ private fun SelectionFileOperationsSheet(
                 FileOperationRow(
                     icon = Icons.Filled.Wallpaper,
                     title = stringResource(R.string.action_set_as_wallpaper),
-                    subtitle = "Crop and apply to Home or Lock screen",
+                    subtitle = "Przytnij i ustaw na ekranie głównym lub blokady",
                     onClick = { onSetWallpaperSingle(singleImage) },
                     testTag = "sheet_file_op_wallpaper"
                 )
                 FileOperationRow(
                     icon = Icons.Filled.AccountCircle,
                     title = stringResource(R.string.action_set_as_contact_avatar),
-                    subtitle = "Assign photo to a contact profile",
+                    subtitle = "Przypisz zdjęcie do profilu kontaktu",
                     onClick = { onSetContactAvatarSingle(singleImage) },
                     testTag = "sheet_file_op_contact_avatar"
                 )
@@ -2415,7 +2413,7 @@ private fun SelectionFileOperationsSheet(
             FileOperationRow(
                 icon = Icons.Filled.DeleteForever,
                 title = stringResource(R.string.action_delete_permanently_short),
-                subtitle = "Remove immediately without moving to Recycle Bin",
+                subtitle = "Usuń od razu bez przenoszenia do Kosza",
                 isDestructive = true,
                 onClick = onDeletePermanently,
                 testTag = "sheet_file_op_delete_permanently"
@@ -2556,7 +2554,7 @@ private fun ApertureTopBar(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = "${uiState.selectedFolderPath}  •  ${uiState.visiblePhotos.size} items",
+                        text = "${uiState.selectedFolderPath}  •  ${uiState.visiblePhotos.size} elem.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -2710,9 +2708,9 @@ private fun SmartSearchDropdownMenu(
             )
             Text(
                 text = if (facets.isIndexing) {
-                    "Indexing on-device photos & EXIF…"
+                    "Indeksowanie zdjęć i danych EXIF…"
                 } else {
-                    "On-device filters & metadata search"
+                    "Filtry lokalne i wyszukiwanie po metadanych"
                 },
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -2778,7 +2776,7 @@ private fun SmartSearchDropdownMenu(
                         {
                             Icon(
                                 imageVector = Icons.Filled.Check,
-                                contentDescription = "Selected",
+                                contentDescription = "Zaznaczono",
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(18.dp)
                             )
@@ -2800,7 +2798,7 @@ private fun SmartSearchDropdownMenu(
         if (facets.topCameras.isNotEmpty()) {
             HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
             Text(
-                text = "Devices & Cameras",
+                text = "Urządzenia i aparaty",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp)
@@ -2839,7 +2837,7 @@ private fun SmartSearchDropdownMenu(
                         {
                             Icon(
                                 imageVector = Icons.Filled.Check,
-                                contentDescription = "Selected",
+                                contentDescription = "Zaznaczono",
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(18.dp)
                             )
@@ -2853,7 +2851,7 @@ private fun SmartSearchDropdownMenu(
         if (facets.topLocations.isNotEmpty()) {
             HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
             Text(
-                text = "Places",
+                text = "Miejsca",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp)
@@ -2892,7 +2890,7 @@ private fun SmartSearchDropdownMenu(
                         {
                             Icon(
                                 imageVector = Icons.Filled.Check,
-                                contentDescription = "Selected",
+                                contentDescription = "Zaznaczono",
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(18.dp)
                             )
@@ -2959,7 +2957,7 @@ private fun ActiveSmartSearchBar(
             .testTag("active_smart_search_bar")
     ) {
         Text(
-            text = "${uiState.visiblePhotos.size} match${if (uiState.visiblePhotos.size == 1) "" else "es"}",
+            text = "Wyniki: ${uiState.visiblePhotos.size}",
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -2998,13 +2996,13 @@ private fun ActiveSmartSearchBar(
             ) {
                 Icon(
                     imageVector = Icons.Filled.Tune,
-                    contentDescription = "Smart search filters",
+                    contentDescription = "Filtry inteligentnego wyszukiwania",
                     modifier = Modifier.size(14.dp),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = "Filters",
+                    text = "Filtry",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -3016,7 +3014,7 @@ private fun ActiveSmartSearchBar(
             color = MaterialTheme.colorScheme.surfaceContainerHighest
         ) {
             Text(
-                text = "Clear",
+                text = "Wyczyść",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
@@ -3047,7 +3045,7 @@ private fun SmartFilterPillChip(
             Spacer(modifier = Modifier.width(4.dp))
             Icon(
                 imageVector = Icons.Filled.Close,
-                contentDescription = "Remove $label",
+                contentDescription = "Usuń $label",
                 modifier = Modifier.size(14.dp)
             )
         }
@@ -3316,7 +3314,7 @@ private fun ApertureEmptyState(
                     text = if (hasSearchOrFilter) {
                         stringResource(R.string.empty_folder_title)
                     } else {
-                        "Your photos & videos, organized"
+                        "Twoje zdjęcia i filmy w jednym miejscu"
                     },
                     style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.onSurface,
@@ -3325,7 +3323,7 @@ private fun ApertureEmptyState(
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = if (hasSearchOrFilter) {
-                        "No photos or videos matched your current filter."
+                        "Żadne zdjęcia ani filmy nie pasują do bieżącego filtra."
                     } else {
                         stringResource(R.string.scanner_no_root_body)
                     },
@@ -3344,7 +3342,7 @@ private fun ApertureEmptyState(
                             .fillMaxWidth()
                             .testTag("empty_clear_filter_button")
                     ) {
-                        Text("Show All Camera Media")
+                        Text("Pokaż wszystkie z aparatu")
                     }
                 } else {
                     Button(
@@ -3382,7 +3380,7 @@ private fun ApertureEmptyState(
                                 modifier = Modifier.size(17.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Capture", maxLines = 1)
+                            Text("Aparat", maxLines = 1)
                         }
 
                         OutlinedButton(
@@ -3398,7 +3396,7 @@ private fun ApertureEmptyState(
                                 modifier = Modifier.size(17.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Import", maxLines = 1)
+                            Text("Importuj", maxLines = 1)
                         }
                     }
 
