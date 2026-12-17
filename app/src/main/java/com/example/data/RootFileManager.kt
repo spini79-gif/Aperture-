@@ -12,18 +12,18 @@ import java.io.File
 import java.util.concurrent.TimeUnit
 
 enum class RootAccessStatus(val label: String) {
-    UNCHECKED("Not checked"),
-    CHECKING("Checking…"),
-    GRANTED("Root granted (uid=0)"),
-    DENIED("Root denied"),
-    UNAVAILABLE("No root binary")
+    UNCHECKED("Nie sprawdzono"),
+    CHECKING("Sprawdzanie…"),
+    GRANTED("Root przyznany (uid=0)"),
+    DENIED("Odmowa roota"),
+    UNAVAILABLE("Brak pliku binarnego su")
 }
 
 data class RootStatusInfo(
     val status: RootAccessStatus = RootAccessStatus.UNCHECKED,
     val suBinaryPath: String? = null,
     val uidOutput: String? = null,
-    val detailMessage: String = "Root mode is off. Enable it to run file operations with superuser access."
+    val detailMessage: String = "Tryb roota jest wyłączony. Włącz go, aby wykonywać operacje na plikach z uprawnieniami administratora."
 ) {
     val isGranted: Boolean
         get() = status == RootAccessStatus.GRANTED
@@ -122,8 +122,8 @@ data class RootOperationResult(
 )
 
 /**
- * Pure-Kotlin shell sanitization, POSIX path validation, and output parsing utilities
- * used by [RootFileManager]. Fully unit-testable on JVM.
+ * Narzędzia w czystym Kotlinie do oczyszczania argumentów powłoki, walidacji ścieżek POSIX
+ * i parsowania wyników używane przez [RootFileManager]. W pełni testowalne na JVM.
  */
 object RootShellSanitizer {
 
@@ -154,8 +154,8 @@ object RootShellSanitizer {
     )
 
     /**
-     * Validates and normalizes an absolute POSIX path.
-     * Rejects relative paths, NUL/newline/control chars, and `..` traversal segments.
+     * Sprawdza i normalizuje bezwzględną ścieżkę POSIX.
+     * Odrzuca ścieżki względne, znaki NUL/nowej linii/sterujące oraz segmenty `..`.
      */
     fun validateAbsolutePath(rawPath: String): String? {
         val trimmed = rawPath.trim()
@@ -175,7 +175,7 @@ object RootShellSanitizer {
     }
 
     /**
-     * Validates a single file or directory name (not a path).
+     * Sprawdza pojedynczą nazwę pliku lub katalogu (nie pełną ścieżkę).
      */
     fun validateEntryName(rawName: String): String? {
         val trimmed = rawName.trim()
@@ -191,7 +191,7 @@ object RootShellSanitizer {
     }
 
     /**
-     * Validates an octal chmod mode (e.g. `755` or `0755`) and returns a normalized 4-digit string.
+     * Sprawdza ósemkowy tryb chmod (np. `755` lub `0755`) i zwraca znormalizowany 4-cyfrowy zapis.
      */
     fun validateChmodMode(rawMode: String): String? {
         val trimmed = rawMode.trim()
@@ -200,19 +200,19 @@ object RootShellSanitizer {
     }
 
     /**
-     * Safely quotes any argument for POSIX `sh` using single-quote escaping so shell
-     * metacharacters (`;`, `|`, `&`, `$()`, backticks, globs, spaces) cannot be interpreted.
+     * Bezpiecznie ujmuje argument w pojedyncze cudzysłowy dla powłoki POSIX `sh`, aby znaki
+     * specjalne (`;`, `|`, `&`, `$()`, odwrotne apostrofy, maski, spacje) nie były interpretowane.
      */
     fun shellQuote(arg: String): String {
         require(!arg.contains('\u0000') && !arg.contains('\n') && !arg.contains('\r')) {
-            "Shell argument contains disallowed control characters"
+            "Argument powłoki zawiera niedozwolone znaki sterujące"
         }
         return "'" + arg.replace("'", "'\\''") + "'"
     }
 
     /**
-     * Returns true if [normalizedPath] is a critical OS/mount root that must never be
-     * deleted, moved, or renamed.
+     * Zwraca true, jeśli [normalizedPath] to chroniony katalog systemowy lub punkt montowania,
+     * którego nie wolno usuwać, przenosić ani przemianowywać.
      */
     fun isProtectedSystemPath(normalizedPath: String): Boolean {
         val clean = validateAbsolutePath(normalizedPath) ?: return true
@@ -267,7 +267,7 @@ object RootShellSanitizer {
     }
 
     /**
-     * Resolves a unique destination path inside [destDir] without overwriting an existing entry.
+     * Dobiera unikalną nazwę pliku docelowego bez nadpisywania istniejącego elementu.
      */
     fun resolveUniqueFileName(fileName: String, existingNames: Set<String>): String {
         val clean = validateEntryName(fileName) ?: "file"
@@ -285,13 +285,13 @@ object RootShellSanitizer {
     }
 
     /**
-     * Parses Toybox / BusyBox / GNU `ls -la` output into structured [RootFileEntry] items.
+     * Parsuje wynik polecenia `ls -la` (Toybox / BusyBox / GNU) na listę obiektów [RootFileEntry].
      */
     fun parseLsOutput(rawOutput: String, parentDir: String): List<RootFileEntry> {
         val cleanParent = validateAbsolutePath(parentDir) ?: "/"
         val results = mutableListOf<RootFileEntry>()
 
-        // Standard POSIX/Toybox ls -la line patterns:
+        // Standardowe wzorce linii POSIX/Toybox ls -la:
         // drwxrwx--x 4 root sdcard_rw 4096 2026-12-05 15:52 Camera
         // lrwxrwxrwx 1 root root 21 2026-01-01 00:00 sdcard -> /storage/self/primary
         // -rw-rw---- 1 u0_a214 media_rw 1843200 Dec  5 15:52 My Photo 01.jpg
@@ -352,10 +352,9 @@ object RootShellSanitizer {
         )
     }
 }
-
 /**
- * Executes real Android superuser (`su`) shell operations for the file manager
- * and bridges root-accelerated media file operations back into Android's MediaStore.
+ * Wykonuje rzeczywiste operacje powłoki administratora Androida (`su`) dla menedżera plików
+ * oraz przekazuje operacje na plikach multimedialnych z powrotem do MediaStore.
  */
 class RootFileManager(private val context: Context) {
 
@@ -396,32 +395,33 @@ class RootFileManager(private val context: Context) {
         val output = idResult.output.trim()
         when {
             idResult.success && output.contains("uid=0") -> {
-                AppLogger.i(AppLogCategory.MEDIA, "RootFileManager", "Root access granted")
+                AppLogger.i(AppLogCategory.MEDIA, "RootFileManager", "Przyznano dostęp root")
                 RootStatusInfo(
                     status = RootAccessStatus.GRANTED,
                     suBinaryPath = detectedPath ?: "su",
                     uidOutput = output,
-                    detailMessage = "Superuser active ($output). File operations run with root privileges."
+                    detailMessage = "Uprawnienia administratora aktywne ($output). Operacje na plikach działają z dostępem root."
                 )
             }
             detectedPath != null || idResult.exitCode == 1 || idResult.exitCode == 13 ||
                 output.contains("permission denied", ignoreCase = true) ||
-                idResult.message.contains("denied", ignoreCase = true) -> {
-                AppLogger.w(AppLogCategory.MEDIA, "RootFileManager", "Root access denied (exit=${idResult.exitCode})")
+                idResult.message.contains("denied", ignoreCase = true) ||
+                idResult.message.contains("odmow", ignoreCase = true) -> {
+                AppLogger.w(AppLogCategory.MEDIA, "RootFileManager", "Odmowa dostępu root (kod=${idResult.exitCode})")
                 RootStatusInfo(
                     status = RootAccessStatus.DENIED,
                     suBinaryPath = detectedPath,
                     uidOutput = output.ifBlank { null },
-                    detailMessage = "Superuser request was denied. Grant access in Magisk, KernelSU, or APatch and tap Test Root."
+                    detailMessage = "Żądanie uprawnień administratora zostało odrzucone. Przyznaj dostęp w Magisk, KernelSU lub APatch i dotknij Testuj root."
                 )
             }
             else -> {
-                AppLogger.i(AppLogCategory.MEDIA, "RootFileManager", "No su binary detected on device")
+                AppLogger.i(AppLogCategory.MEDIA, "RootFileManager", "Nie wykryto pliku binarnego su na urządzeniu")
                 RootStatusInfo(
                     status = RootAccessStatus.UNAVAILABLE,
                     suBinaryPath = null,
                     uidOutput = null,
-                    detailMessage = "No su binary detected on this device. Standard file operations remain active."
+                    detailMessage = "Nie wykryto pliku binarnego su na tym urządzeniu. Aktywne pozostają standardowe operacje na plikach."
                 )
             }
         }
@@ -460,7 +460,7 @@ class RootFileManager(private val context: Context) {
                 readerThread.join(500L)
                 return@withContext RootOperationResult(
                     success = false,
-                    message = "Root command timed out after ${timeoutMs / 1000}s",
+                    message = "Przekroczono limit czasu polecenia root (${timeoutMs / 1000} s)",
                     output = outputBuilder.toString().trim(),
                     exitCode = -1
                 )
@@ -471,14 +471,14 @@ class RootFileManager(private val context: Context) {
             if (exitCode == 0) {
                 RootOperationResult(
                     success = true,
-                    message = "Command succeeded",
+                    message = "Polecenie wykonane",
                     output = combinedOutput,
                     exitCode = 0
                 )
             } else {
                 RootOperationResult(
                     success = false,
-                    message = combinedOutput.ifBlank { "Root command failed (exit $exitCode)" },
+                    message = combinedOutput.ifBlank { "Błąd polecenia root (kod $exitCode)" },
                     output = combinedOutput,
                     exitCode = exitCode
                 )
@@ -486,7 +486,7 @@ class RootFileManager(private val context: Context) {
         } catch (err: Exception) {
             RootOperationResult(
                 success = false,
-                message = err.message ?: "Unable to launch su binary",
+                message = err.message ?: "Nie można uruchomić pliku binarnego su",
                 output = "",
                 exitCode = -1
             )
@@ -500,17 +500,17 @@ class RootFileManager(private val context: Context) {
         useRoot: Boolean
     ): Result<List<RootFileEntry>> = withContext(Dispatchers.IO) {
         val normalized = RootShellSanitizer.validateAbsolutePath(rawPath)
-            ?: return@withContext Result.failure(IllegalArgumentException("Invalid directory path"))
+            ?: return@withContext Result.failure(IllegalArgumentException("Nieprawidłowa ścieżka katalogu"))
 
         if (!useRoot) {
             return@withContext listDirectoryStandard(normalized)
         }
 
         val quoted = RootShellSanitizer.shellQuote(normalized)
-        // Use -laL-safe listing: `ls -la <dir>` works consistently across Android toybox & busybox.
+        // Bezpieczne listowanie `ls -la <katalog>` działa spójnie w Android toybox oraz busybox.
         val result = executeRootCommand("ls -la $quoted")
         if (!result.success) {
-            // Fallback to standard Java File listing if root failed on a user-readable folder
+            // Powrót do standardowego listowania Java File, jeśli root zawiódł dla katalogu czytelnego dla użytkownika
             val fallback = listDirectoryStandard(normalized)
             if (fallback.isSuccess) return@withContext fallback
             return@withContext Result.failure(IllegalStateException(result.message))
@@ -521,13 +521,13 @@ class RootFileManager(private val context: Context) {
     private fun listDirectoryStandard(normalizedPath: String): Result<List<RootFileEntry>> {
         val dir = File(normalizedPath)
         if (!dir.exists()) {
-            return Result.failure(IllegalStateException("Directory does not exist: $normalizedPath"))
+            return Result.failure(IllegalStateException("Katalog nie istnieje: $normalizedPath"))
         }
         if (!dir.isDirectory) {
-            return Result.failure(IllegalStateException("Not a directory: $normalizedPath"))
+            return Result.failure(IllegalStateException("To nie jest katalog: $normalizedPath"))
         }
         val children = dir.listFiles()
-            ?: return Result.failure(IllegalStateException("Permission denied reading $normalizedPath"))
+            ?: return Result.failure(IllegalStateException("Brak uprawnień do odczytu: $normalizedPath"))
 
         val entries = children.map { child ->
             val perms = buildString {
@@ -561,12 +561,12 @@ class RootFileManager(private val context: Context) {
 
     suspend fun createDirectory(parentPath: String, folderName: String): RootOperationResult {
         val targetPath = RootShellSanitizer.joinPath(parentPath, folderName)
-            ?: return RootOperationResult(false, "Invalid folder name or destination path")
+            ?: return RootOperationResult(false, "Nieprawidłowa nazwa folderu lub ścieżka docelowa")
         val quoted = RootShellSanitizer.shellQuote(targetPath)
         val result = executeRootCommand("mkdir -p $quoted")
         return if (result.success) {
             notifyMediaScanner(targetPath)
-            RootOperationResult(true, "Created folder $folderName", result.output)
+            RootOperationResult(true, "Utworzono folder $folderName", result.output)
         } else {
             result
         }
@@ -574,22 +574,22 @@ class RootFileManager(private val context: Context) {
 
     suspend fun renameEntry(sourcePath: String, newName: String): RootOperationResult {
         val cleanSource = RootShellSanitizer.validateAbsolutePath(sourcePath)
-            ?: return RootOperationResult(false, "Invalid source path")
+            ?: return RootOperationResult(false, "Nieprawidłowa ścieżka źródłowa")
         if (RootShellSanitizer.isProtectedSystemPath(cleanSource)) {
-            return RootOperationResult(false, "Protected system path cannot be renamed")
+            return RootOperationResult(false, "Nie można zmienić nazwy chronionej ścieżki systemowej")
         }
         val parent = RootShellSanitizer.parentPathOf(cleanSource)
         val cleanDest = RootShellSanitizer.joinPath(parent, newName)
-            ?: return RootOperationResult(false, "Enter a valid name without slashes")
+            ?: return RootOperationResult(false, "Wpisz poprawną nazwę bez ukośników")
         if (cleanDest == cleanSource) {
-            return RootOperationResult(false, "New name is identical to the current name")
+            return RootOperationResult(false, "Nowa nazwa jest taka sama jak obecna")
         }
         val srcQ = RootShellSanitizer.shellQuote(cleanSource)
         val dstQ = RootShellSanitizer.shellQuote(cleanDest)
         val result = executeRootCommand("mv -f $srcQ $dstQ")
         return if (result.success) {
             notifyMediaScanner(cleanDest)
-            RootOperationResult(true, "Renamed to $newName", result.output)
+            RootOperationResult(true, "Zmieniono nazwę na $newName", result.output)
         } else {
             result
         }
@@ -597,9 +597,9 @@ class RootFileManager(private val context: Context) {
 
     suspend fun copyEntry(sourcePath: String, destinationDir: String): RootOperationResult {
         val cleanSource = RootShellSanitizer.validateAbsolutePath(sourcePath)
-            ?: return RootOperationResult(false, "Invalid source path")
+            ?: return RootOperationResult(false, "Nieprawidłowa ścieżka źródłowa")
         val cleanDestDir = RootShellSanitizer.validateAbsolutePath(destinationDir)
-            ?: return RootOperationResult(false, "Invalid destination folder")
+            ?: return RootOperationResult(false, "Nieprawidłowy folder docelowy")
         val entryName = cleanSource.substringAfterLast('/')
         val existingNames = listDirectory(cleanDestDir, useRoot = true)
             .getOrDefault(emptyList())
@@ -607,7 +607,7 @@ class RootFileManager(private val context: Context) {
             .toSet()
         val uniqueName = RootShellSanitizer.resolveUniqueFileName(entryName, existingNames)
         val targetPath = RootShellSanitizer.joinPath(cleanDestDir, uniqueName)
-            ?: return RootOperationResult(false, "Invalid destination path")
+            ?: return RootOperationResult(false, "Nieprawidłowa ścieżka docelowa")
 
         val dirQ = RootShellSanitizer.shellQuote(cleanDestDir)
         val srcQ = RootShellSanitizer.shellQuote(cleanSource)
@@ -615,7 +615,7 @@ class RootFileManager(private val context: Context) {
         val result = executeRootCommand("mkdir -p $dirQ && cp -rp $srcQ $dstQ")
         return if (result.success) {
             notifyMediaScanner(targetPath)
-            RootOperationResult(true, "Copied $uniqueName", result.output)
+            RootOperationResult(true, "Skopiowano $uniqueName", result.output)
         } else {
             result
         }
@@ -623,15 +623,15 @@ class RootFileManager(private val context: Context) {
 
     suspend fun moveEntry(sourcePath: String, destinationDir: String): RootOperationResult {
         val cleanSource = RootShellSanitizer.validateAbsolutePath(sourcePath)
-            ?: return RootOperationResult(false, "Invalid source path")
+            ?: return RootOperationResult(false, "Nieprawidłowa ścieżka źródłowa")
         if (RootShellSanitizer.isProtectedSystemPath(cleanSource)) {
-            return RootOperationResult(false, "Protected system path cannot be moved")
+            return RootOperationResult(false, "Nie można przenieść chronionej ścieżki systemowej")
         }
         val cleanDestDir = RootShellSanitizer.validateAbsolutePath(destinationDir)
-            ?: return RootOperationResult(false, "Invalid destination folder")
+            ?: return RootOperationResult(false, "Nieprawidłowy folder docelowy")
         val entryName = cleanSource.substringAfterLast('/')
         if (RootShellSanitizer.parentPathOf(cleanSource) == cleanDestDir) {
-            return RootOperationResult(false, "Already in this folder")
+            return RootOperationResult(false, "Plik już znajduje się w tym folderze")
         }
         val existingNames = listDirectory(cleanDestDir, useRoot = true)
             .getOrDefault(emptyList())
@@ -639,7 +639,7 @@ class RootFileManager(private val context: Context) {
             .toSet()
         val uniqueName = RootShellSanitizer.resolveUniqueFileName(entryName, existingNames)
         val targetPath = RootShellSanitizer.joinPath(cleanDestDir, uniqueName)
-            ?: return RootOperationResult(false, "Invalid destination path")
+            ?: return RootOperationResult(false, "Nieprawidłowa ścieżka docelowa")
 
         val dirQ = RootShellSanitizer.shellQuote(cleanDestDir)
         val srcQ = RootShellSanitizer.shellQuote(cleanSource)
@@ -647,7 +647,7 @@ class RootFileManager(private val context: Context) {
         val result = executeRootCommand("mkdir -p $dirQ && mv -f $srcQ $dstQ")
         return if (result.success) {
             notifyMediaScanner(targetPath)
-            RootOperationResult(true, "Moved $uniqueName", result.output)
+            RootOperationResult(true, "Przeniesiono $uniqueName", result.output)
         } else {
             result
         }
@@ -655,15 +655,15 @@ class RootFileManager(private val context: Context) {
 
     suspend fun deleteEntry(targetPath: String): RootOperationResult {
         val cleanTarget = RootShellSanitizer.validateAbsolutePath(targetPath)
-            ?: return RootOperationResult(false, "Invalid path")
+            ?: return RootOperationResult(false, "Nieprawidłowa ścieżka")
         if (RootShellSanitizer.isProtectedSystemPath(cleanTarget)) {
-            return RootOperationResult(false, "Protected system path cannot be deleted")
+            return RootOperationResult(false, "Nie można usunąć chronionej ścieżki systemowej")
         }
         val targetQ = RootShellSanitizer.shellQuote(cleanTarget)
         val result = executeRootCommand("rm -rf $targetQ")
         return if (result.success) {
             notifyMediaScanner(RootShellSanitizer.parentPathOf(cleanTarget))
-            RootOperationResult(true, "Deleted ${cleanTarget.substringAfterLast('/')}", result.output)
+            RootOperationResult(true, "Usunięto ${cleanTarget.substringAfterLast('/')}", result.output)
         } else {
             result
         }
@@ -671,13 +671,13 @@ class RootFileManager(private val context: Context) {
 
     suspend fun chmodEntry(targetPath: String, rawOctalMode: String): RootOperationResult {
         val cleanTarget = RootShellSanitizer.validateAbsolutePath(targetPath)
-            ?: return RootOperationResult(false, "Invalid path")
+            ?: return RootOperationResult(false, "Nieprawidłowa ścieżka")
         val cleanMode = RootShellSanitizer.validateChmodMode(rawOctalMode)
-            ?: return RootOperationResult(false, "Invalid octal permission mode (use 0000–0777)")
+            ?: return RootOperationResult(false, "Nieprawidłowy tryb ósemkowy (użyj 0000–0777)")
         val targetQ = RootShellSanitizer.shellQuote(cleanTarget)
         val result = executeRootCommand("chmod $cleanMode $targetQ")
         return if (result.success) {
-            RootOperationResult(true, "Permissions updated to $cleanMode", result.output)
+            RootOperationResult(true, "Zaktualizowano uprawnienia na $cleanMode", result.output)
         } else {
             result
         }
@@ -685,13 +685,13 @@ class RootFileManager(private val context: Context) {
 
     suspend fun readEntryDetails(targetPath: String): RootOperationResult {
         val cleanTarget = RootShellSanitizer.validateAbsolutePath(targetPath)
-            ?: return RootOperationResult(false, "Invalid path")
+            ?: return RootOperationResult(false, "Nieprawidłowa ścieżka")
         val targetQ = RootShellSanitizer.shellQuote(cleanTarget)
         return executeRootCommand("stat $targetQ 2>/dev/null || ls -laZ $targetQ")
     }
 
     // -------------------------------------------------------------------------
-    // MediaStore Root Bridge (accelerates Gallery & Collections File Operations)
+    // Mostek MediaStore dla trybu root (przyspiesza operacje na plikach galerii i kolekcji)
     // -------------------------------------------------------------------------
 
     fun resolveMediaStoreAbsolutePath(photo: PhotoItem): String? {
@@ -779,7 +779,7 @@ class RootFileManager(private val context: Context) {
         val res = executeRootCommand("mkdir -p $dirQ && mv -f $srcQ $dstQ")
         if (!res.success) return null
 
-        // Remove stale MediaStore row if possible and index the moved destination file
+        // Usuwa nieaktualny wpis z MediaStore (jeśli to możliwe) i indeksuje przeniesiony plik
         runCatching { context.contentResolver.delete(photo.uri, null, null) }
         notifyMediaScanner(sourcePath)
         notifyMediaScanner(destPath)
@@ -811,7 +811,7 @@ class RootFileManager(private val context: Context) {
         val parentQ = RootShellSanitizer.shellQuote(parentNew)
         val oldQ = RootShellSanitizer.shellQuote(oldAbs)
         val newQ = RootShellSanitizer.shellQuote(newAbs)
-        // Only perform atomic rename if source directory exists and target directory does not exist yet
+        // Wykonuje atomową zmianę nazwy tylko wtedy, gdy folder źródłowy istnieje, a docelowy jeszcze nie
         val res = executeRootCommand(
             "test -d $oldQ && test ! -e $newQ && mkdir -p $parentQ && mv -f $oldQ $newQ"
         )
