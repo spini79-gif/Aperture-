@@ -876,7 +876,7 @@ internal fun DestinationFolderPickerSheet(
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = if (isCurrent) "$folder • Current folder" else folder,
+                                text = if (isCurrent) "$folder • Bieżący folder" else folder,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
@@ -919,7 +919,6 @@ private fun ViewerBottomActionButton(
         )
     }
 }
-
 /**
  * Fluid, NaN-safe zoomable photo canvas.
  * Runs pinch, pan, spring double-tap, elastic bounce-back, and fling decay purely in the
@@ -1300,7 +1299,7 @@ private fun MediaDetailsSheetContent(
             ) {
                 CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                 Text(
-                    text = "Reading metadata…",
+                    text = "Odczytywanie metadanych…",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1450,16 +1449,16 @@ private fun MediaDetailsSheetContent(
                         }
                         Spacer(modifier = Modifier.height(8.dp))
                         if (details.durationMillis > 0L) {
-                            DetailRow(label = "Duration", value = Formatters.formatDuration(details.durationMillis))
+                            DetailRow(label = "Czas trwania", value = Formatters.formatDuration(details.durationMillis))
                         }
-                        details.frameRate?.let { DetailRow(label = "Frame rate", value = it) }
+                        details.frameRate?.let { DetailRow(label = "Klatki na sekundę", value = it) }
                         details.bitrateKbps?.let { kbps ->
                             val formatted = if (kbps >= 1000) {
                                 String.format(java.util.Locale.US, "%.1f Mbps", kbps / 1000f)
                             } else {
                                 "$kbps kbps"
                             }
-                            DetailRow(label = "Bitrate", value = formatted)
+                            DetailRow(label = "Przepływność", value = formatted)
                         }
                         details.formattedCamera?.let {
                             DetailRow(label = stringResource(R.string.details_device_taken), value = it)
@@ -1485,7 +1484,7 @@ private fun MediaDetailsSheetContent(
                                 label = stringResource(R.string.details_camera),
                                 value = details.formattedCamera ?: stringResource(R.string.details_unknown_device)
                             )
-                            details.lensModel?.let { DetailRow(label = "Lens", value = it) }
+                            details.lensModel?.let { DetailRow(label = "Obiektyw", value = it) }
                             details.formattedExposureLine?.let {
                                 DetailRow(label = stringResource(R.string.details_lens_settings), value = it)
                             }
