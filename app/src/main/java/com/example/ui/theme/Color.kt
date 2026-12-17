@@ -2,7 +2,7 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Google Photos Material 3 Light Palette
+// Jasna paleta Material 3 w stylu Zdjęć Google
 val PhotosLightBackground = Color(0xFFFFFFFF)
 val PhotosLightSurface = Color(0xFFFFFFFF)
 val PhotosLightSurfaceContainerLowest = Color(0xFFFFFFFF)
@@ -30,7 +30,7 @@ val PhotosGreenOnTertiaryLight = Color(0xFFFFFFFF)
 val PhotosGreenContainerLight = Color(0xFFC4EED0)
 val PhotosGreenOnTertiaryContainerLight = Color(0xFF072711)
 
-// Google Photos Material 3 Dark Palette
+// Ciemna paleta Material 3 w stylu Zdjęć Google
 val PhotosDarkBackground = Color(0xFF131314)
 val PhotosDarkSurface = Color(0xFF131314)
 val PhotosDarkSurfaceContainerLowest = Color(0xFF0E0E0F)
