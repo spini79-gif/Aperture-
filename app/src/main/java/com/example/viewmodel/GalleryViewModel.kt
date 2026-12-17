@@ -2740,4 +2740,3 @@ class GalleryViewModel(
         }
     }
 }
-
