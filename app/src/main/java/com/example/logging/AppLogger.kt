@@ -25,22 +25,22 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 
 enum class AppLogLevel(val priority: Int, val shortTag: String, val label: String) {
-    VERBOSE(2, "V", "Verbose"),
+    VERBOSE(2, "V", "Szczegółowy"),
     DEBUG(3, "D", "Debug"),
     INFO(4, "I", "Info"),
-    WARN(5, "W", "Warn"),
-    ERROR(6, "E", "Error")
+    WARN(5, "W", "Ostrzeżenie"),
+    ERROR(6, "E", "Błąd")
 }
 
 enum class AppLogCategory(val label: String) {
-    APP("App"),
-    NAVIGATION("Navigation"),
-    SCANNER("Scanner"),
-    MEDIA("Media"),
-    VIDEO("Video"),
-    GOOGLE_PHOTOS("Google Photos"),
-    PHOTO_EDITOR("Photo Editor"),
-    UI("UI")
+    APP("Aplikacja"),
+    NAVIGATION("Nawigacja"),
+    SCANNER("Skaner"),
+    MEDIA("Multimedia"),
+    VIDEO("Wideo"),
+    GOOGLE_PHOTOS("Zdjęcia Google"),
+    PHOTO_EDITOR("Edytor zdjęć"),
+    UI("Interfejs")
 }
 
 data class LoggerConfig(
@@ -65,9 +65,9 @@ data class AppLogEntry(
 )
 
 /**
- * Redacts private/personal user information (URIs, storage paths, filenames,
- * email addresses, phone numbers, GPS coordinates, IP addresses, and secrets/PINs)
- * before any log entry is stored, mirrored to logcat, or exported.
+ * Usuwa prywatne dane użytkownika (adresy URI, ścieżki pamięci, nazwy plików,
+ * adresy e-mail, numery telefonów, współrzędne GPS, adresy IP oraz hasła/kody PIN)
+ * przed zapisaniem wpisu logu, wysłaniem go do logcat lub eksportem.
  */
 object LogPrivacySanitizer {
 
@@ -92,16 +92,16 @@ object LogPrivacySanitizer {
     fun sanitize(raw: String): String {
         if (raw.isBlank()) return raw
         var text = raw
-        text = uriRegex.replace(text, "<redacted-uri>")
-        text = emailRegex.replace(text, "<redacted-email>")
-        text = storagePathRegex.replace(text, "<redacted-path>")
-        text = mediaFilenameRegex.replace(text, "<redacted-file>")
-        text = gpsPairRegex.replace(text, "<redacted-coords>")
+        text = uriRegex.replace(text, "<ukryty-uri>")
+        text = emailRegex.replace(text, "<ukryty-email>")
+        text = storagePathRegex.replace(text, "<ukryta-ścieżka>")
+        text = mediaFilenameRegex.replace(text, "<ukryty-plik>")
+        text = gpsPairRegex.replace(text, "<ukryte-współrzędne>")
         text = sensitiveKeyValueRegex.replace(text) { match ->
-            "${match.groupValues[1]}${match.groupValues[2]}<redacted>"
+            "${match.groupValues[1]}${match.groupValues[2]}<ukryto>"
         }
-        text = ipv4Regex.replace(text, "<redacted-ip>")
-        text = phoneRegex.replace(text, "<redacted-phone>")
+        text = ipv4Regex.replace(text, "<ukryte-ip>")
+        text = phoneRegex.replace(text, "<ukryty-telefon>")
         return text
     }
 
@@ -110,7 +110,7 @@ object LogPrivacySanitizer {
         return stackTrace
             .lineSequence()
             .map { line ->
-                // Preserve Kotlin/Java stack frames while scrubbing any paths, URIs, or PII in exception messages
+                // Zachowuje ramki stosu Kotlin/Java i czyści ścieżki, URI oraz dane osobowe w treści wyjątków
                 if (line.trimStart().startsWith("at ")) line else sanitize(line)
             }
             .joinToString("\n")
@@ -157,7 +157,7 @@ object AppLogger {
                 i(
                     category = AppLogCategory.APP,
                     tag = "AppLogger",
-                    message = "Logger initialized (v${BuildConfig.VERSION_NAME}, Android API ${Build.VERSION.SDK_INT})"
+                    message = "Rejestrator uruchomiony (v${BuildConfig.VERSION_NAME}, Android API ${Build.VERSION.SDK_INT})"
                 )
             }
         }
@@ -177,7 +177,7 @@ object AppLogger {
             d(
                 category = AppLogCategory.APP,
                 tag = "AppLogger",
-                message = "Logger config updated: minLevel=${config.minLevel.label}, file=${config.persistToFile}, logcat=${config.mirrorToLogcat}, buffer=${config.maxBufferEntries}, categories=${config.enabledCategories.size}/${AppLogCategory.entries.size}"
+                message = "Zaktualizowano konfigurację rejestratora: minLevel=${config.minLevel.label}, file=${config.persistToFile}, logcat=${config.mirrorToLogcat}, buffer=${config.maxBufferEntries}, categories=${config.enabledCategories.size}/${AppLogCategory.entries.size}"
             )
         }
     }
@@ -280,14 +280,14 @@ object AppLogger {
     fun formatLogsReport(entriesToExport: List<AppLogEntry> = _entries.value): String {
         val cfg = currentConfig
         return buildString {
-            appendLine("=== Aperture Diagnostic Log Report ===")
-            appendLine("Generated: ${formatFullTimestamp(System.currentTimeMillis())}")
-            appendLine("App: ${BuildConfig.APPLICATION_ID} v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
-            appendLine("Platform: Android API ${Build.VERSION.SDK_INT}")
-            appendLine("Privacy: Automatic redaction active (no personal paths, filenames, URIs, or device IDs)")
-            appendLine("Logger Config: enabled=${cfg.enabled}, minLevel=${cfg.minLevel.label}, file=${cfg.persistToFile}, logcat=${cfg.mirrorToLogcat}, buffer=${cfg.maxBufferEntries}")
-            appendLine("Entries: ${entriesToExport.size}")
-            appendLine("======================================")
+            appendLine("=== Raport logów diagnostycznych Aperture ===")
+            appendLine("Wygenerowano: ${formatFullTimestamp(System.currentTimeMillis())}")
+            appendLine("Aplikacja: ${BuildConfig.APPLICATION_ID} v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+            appendLine("Platforma: Android API ${Build.VERSION.SDK_INT}")
+            appendLine("Prywatność: Automatyczne ukrywanie danych aktywne (bez ścieżek, nazw plików, URI i ID urządzenia)")
+            appendLine("Konfiguracja rejestratora: enabled=${cfg.enabled}, minLevel=${cfg.minLevel.label}, file=${cfg.persistToFile}, logcat=${cfg.mirrorToLogcat}, buffer=${cfg.maxBufferEntries}")
+            appendLine("Wpisy: ${entriesToExport.size}")
+            appendLine("=============================================")
             appendLine()
             entriesToExport.forEach { entry ->
                 appendLine(formatEntryLine(entry))
@@ -301,7 +301,7 @@ object AppLogger {
     ): Uri? = withContext(Dispatchers.IO) {
         runCatching {
             val dir = File(context.filesDir, LOG_DIR_NAME).apply { mkdirs() }
-            // Prune older exported files beyond the latest 3
+            // Usuwa starsze wyeksportowane pliki poza 3 najnowszymi
             dir.listFiles { f -> f.name.startsWith("aperture_logs_") && f.name.endsWith(".txt") }
                 ?.sortedByDescending { it.lastModified() }
                 ?.drop(3)
@@ -312,7 +312,7 @@ object AppLogger {
             exportFile.writeText(formatLogsReport(entriesToExport))
             FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", exportFile)
         }.onFailure { err ->
-            e(AppLogCategory.APP, "AppLogger", "Failed to export diagnostic log file", err)
+            e(AppLogCategory.APP, "AppLogger", "Nie udało się wyeksportować pliku logów diagnostycznych", err)
         }.getOrNull()
     }
 
@@ -332,7 +332,7 @@ object AppLogger {
             if (cfg.enabled && cfg.captureUncaughtExceptions) {
                 runCatching {
                     val safeMsg = LogPrivacySanitizer.sanitize(
-                        "FATAL CRASH on thread ${thread.name}: ${throwable.message ?: throwable.javaClass.simpleName}"
+                        "BŁĄD KRYTYCZNY w wątku ${thread.name}: ${throwable.message ?: throwable.javaClass.simpleName}"
                     )
                     val safeStack = LogPrivacySanitizer.sanitizeStackTrace(formatThrowable(throwable))
                     val crashEntry = AppLogEntry(
