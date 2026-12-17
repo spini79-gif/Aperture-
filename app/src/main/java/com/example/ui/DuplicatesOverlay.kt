@@ -237,12 +237,12 @@ fun DuplicatesOverlay(
                                     Spacer(modifier = Modifier.height(2.dp))
                                     Text(
                                         text = when {
-                                            isScanning -> "Comparing Phone Storage & Google Photos ($totalLibraryPhotosCount items) to preserve the highest quality copy…"
-                                            duplicateGroups.isEmpty() && hasScanned -> "Checked $totalLibraryPhotosCount items across Phone Storage & Google Photos using exact hash and perceptual quality analysis."
+                                            isScanning -> "Porównywanie pamięci telefonu i Zdjęć Google ($totalLibraryPhotosCount elem.), aby zachować kopię najlepszej jakości…"
+                                            duplicateGroups.isEmpty() && hasScanned -> "Sprawdzono $totalLibraryPhotosCount elem. w pamięci telefonu i Zdjęciach Google (hash pliku oraz analiza jakości obrazu)."
                                             else -> buildString {
-                                                append("Highest quality copy across Phone Storage & Google Photos is always kept. ")
-                                                append("Lower-quality copies: $lowerPhoneCount phone, $lowerGoogleCount Google Photos ")
-                                                append("(save ${Formatters.formatFileSize(reclaimableBytes)}).")
+                                                append("Kopia o najwyższej jakości w pamięci telefonu i Zdjęciach Google jest zawsze zachowywana. ")
+                                                append("Kopie niższej jakości: $lowerPhoneCount w telefonie, $lowerGoogleCount w Zdjęciach Google ")
+                                                append("(oszczędność: ${Formatters.formatFileSize(reclaimableBytes)}).")
                                             }
                                         },
                                         style = MaterialTheme.typography.bodySmall,
@@ -342,12 +342,12 @@ fun DuplicatesOverlay(
                 )
             },
             title = {
-                Text("Delete $totalToDelete lower-quality duplicate${if (totalToDelete == 1) "" else "s"}?")
+                Text("Usunąć duplikaty niższej jakości ($totalToDelete)?")
             },
             text = {
                 Column {
                     Text(
-                        text = "The highest-resolution copy in each group will be preserved. Removing $phoneCount phone file(s) and $googleCount Google Photos item(s).",
+                        text = "Kopia o najwyższej rozdzielczości w każdej grupie zostanie zachowana. Do usunięcia: $phoneCount z telefonu i $googleCount ze Zdjęć Google.",
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Spacer(modifier = Modifier.height(10.dp))
@@ -467,9 +467,9 @@ private fun DuplicateGroupCard(
                         )
                         Text(
                             text = if (group.matchType == DuplicateMatchType.EXACT_FILE) {
-                                "Exact Duplicates (${group.items.size})"
+                                "Dokładne duplikaty (${group.items.size})"
                             } else {
-                                "Quality Variants (${group.items.size})"
+                                "Warianty jakości (${group.items.size})"
                             },
                             style = MaterialTheme.typography.labelMedium,
                             color = if (group.matchType == DuplicateMatchType.EXACT_FILE) {
@@ -482,7 +482,7 @@ private fun DuplicateGroupCard(
                 }
 
                 Text(
-                    text = "Save ${Formatters.formatFileSize(group.reclaimableBytes)}",
+                    text = "Zysk: ${Formatters.formatFileSize(group.reclaimableBytes)}",
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -596,11 +596,11 @@ private fun DuplicateGroupCard(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = if (keepIds.isEmpty()) {
-                        "Keep at least 1 copy checked"
+                        "Zostaw zaznaczoną co najmniej 1 kopię"
                     } else if (trashCount > 0) {
-                        "Remove $trashCount selected copy${if (trashCount == 1) "" else "ies"}"
+                        "Usuń zaznaczone kopie ($trashCount)"
                     } else {
-                        "Select copies to remove"
+                        "Zaznacz kopie do usunięcia"
                     }
                 )
             }
@@ -662,7 +662,7 @@ private fun DuplicateCandidateRow(
                     }
                 ) {
                     Text(
-                        text = if (candidate.isRecommendedKeep) "Highest Quality • Keep" else "Lower Quality",
+                        text = if (candidate.isRecommendedKeep) "Najlepsza jakość • Zachowaj" else "Niższa jakość",
                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                         color = if (candidate.isRecommendedKeep) {
                             MaterialTheme.colorScheme.onPrimaryContainer
@@ -681,7 +681,7 @@ private fun DuplicateCandidateRow(
                     }
                 ) {
                     Text(
-                        text = if (isGooglePhotos) "Google Photos" else "Phone Storage",
+                        text = if (isGooglePhotos) "Zdjęcia Google" else "Pamięć telefonu",
                         style = MaterialTheme.typography.labelSmall,
                         color = if (isGooglePhotos) {
                             MaterialTheme.colorScheme.onTertiaryContainer
@@ -731,7 +731,7 @@ private fun DuplicateCandidateRow(
                 onCheckedChange = { onToggleKeep() }
             )
             Text(
-                text = if (isKept) "Keep" else "Delete",
+                text = if (isKept) "Zachowaj" else "Usuń",
                 style = MaterialTheme.typography.labelSmall,
                 color = if (isKept) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
             )
