@@ -220,17 +220,17 @@ fun SettingsAndLoggerOverlay(
             if (uri != null) {
                 val intent = Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
-                    putExtra(Intent.EXTRA_SUBJECT, "Aperture App Diagnostic Logs")
+                    putExtra(Intent.EXTRA_SUBJECT, "Logi diagnostyczne aplikacji Aperture")
                     putExtra(Intent.EXTRA_STREAM, uri)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
                 runCatching {
-                    context.startActivity(Intent.createChooser(intent, "Export Aperture Logs"))
+                    context.startActivity(Intent.createChooser(intent, "Eksportuj logi Aperture"))
                 }.onFailure {
-                    snackbarHostState.showSnackbar("No app available to share log file.")
+                    snackbarHostState.showSnackbar("Brak aplikacji do udostępnienia pliku logów.")
                 }
             } else {
-                snackbarHostState.showSnackbar("Unable to create log export file.")
+                snackbarHostState.showSnackbar("Nie udało się utworzyć pliku eksportu logów.")
             }
         }
     }
@@ -238,9 +238,9 @@ fun SettingsAndLoggerOverlay(
     val copyLogsToClipboard: (List<AppLogEntry>) -> Unit = { entriesToCopy ->
         val report = AppLogger.formatLogsReport(entriesToCopy)
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-        clipboard?.setPrimaryClip(ClipData.newPlainText("Aperture Logs", report))
+        clipboard?.setPrimaryClip(ClipData.newPlainText("Logi Aperture", report))
         scope.launch {
-            snackbarHostState.showSnackbar("Copied ${entriesToCopy.size} log entries to clipboard")
+            snackbarHostState.showSnackbar("Skopiowano wpisy logów do schowka: ${entriesToCopy.size}")
         }
     }
 
@@ -371,13 +371,13 @@ fun SettingsAndLoggerOverlay(
                     onEmitTestLog = {
                         onEmitTestLog()
                         scope.launch {
-                            snackbarHostState.showSnackbar("Recorded diagnostic test entry")
+                            snackbarHostState.showSnackbar("Zapisano testowy wpis diagnostyczny")
                         }
                     },
                     onClearLogs = {
                         onClearLogs()
                         scope.launch {
-                            snackbarHostState.showSnackbar("Cleared all app logs")
+                            snackbarHostState.showSnackbar("Wyczyszczono wszystkie logi aplikacji")
                         }
                     },
                     onScanPhoneStorage = onScanPhoneStorage,
@@ -412,7 +412,7 @@ fun SettingsAndLoggerOverlay(
                     onClearLogs = {
                         onClearLogs()
                         scope.launch {
-                            snackbarHostState.showSnackbar("Cleared all app logs")
+                            snackbarHostState.showSnackbar("Wyczyszczono wszystkie logi aplikacji")
                         }
                     }
                 )
@@ -436,7 +436,6 @@ fun SettingsAndLoggerOverlay(
         }
     }
 }
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LoggerSettingsTab(
@@ -517,7 +516,7 @@ private fun LoggerSettingsTab(
             .padding(horizontal = 16.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // 1. Themes & Appearance
+        // 1. Motywy i wygląd
         SettingsSectionCard(
             title = stringResource(R.string.settings_section_display),
             icon = Icons.Filled.Palette
@@ -549,7 +548,7 @@ private fun LoggerSettingsTab(
             SettingsNavigationRow(
                 icon = Icons.Filled.Tune,
                 title = stringResource(R.string.theme_customize_title),
-                subtitle = "Custom hex/HSL colors, AMOLED black, corners & text scale",
+                subtitle = "Własne kolory hex/HSL, czerń AMOLED, narożniki i skala tekstu",
                 badgeText = themeConfig.cornerStyle.label,
                 badgeHighlighted = themeConfig.palettePreset == ThemePalettePreset.CUSTOM,
                 testTag = "settings_customize_theme_row",
@@ -557,7 +556,7 @@ private fun LoggerSettingsTab(
             )
         }
 
-        // 2. Library & Privacy
+        // 2. Biblioteka i prywatność
         SettingsSectionCard(
             title = stringResource(R.string.settings_section_library_tools),
             icon = Icons.Filled.PhotoLibrary
@@ -566,7 +565,7 @@ private fun LoggerSettingsTab(
                 icon = Icons.Filled.Lock,
                 title = stringResource(R.string.private_vault_title),
                 subtitle = stringResource(R.string.private_vault_desc),
-                badgeText = if (vaultCount > 0) "$vaultCount item${if (vaultCount == 1) "" else "s"}" else "Protected",
+                badgeText = if (vaultCount > 0) "Elementy: $vaultCount" else "Chronione",
                 badgeHighlighted = vaultCount > 0,
                 testTag = "settings_locked_folder_row",
                 onClick = onOpenPrivateVault
@@ -578,7 +577,7 @@ private fun LoggerSettingsTab(
                 icon = Icons.Filled.FilterNone,
                 title = stringResource(R.string.settings_duplicate_check_title),
                 subtitle = stringResource(R.string.settings_duplicate_check_desc),
-                badgeText = if (duplicateExtraCount > 0) "$duplicateExtraCount extra" else null,
+                badgeText = if (duplicateExtraCount > 0) "Dodatkowe: $duplicateExtraCount" else null,
                 badgeHighlighted = duplicateExtraCount > 0,
                 testTag = "settings_duplicate_check_row",
                 onClick = onOpenDuplicateCheck
@@ -590,35 +589,35 @@ private fun LoggerSettingsTab(
                 icon = Icons.Filled.DeleteOutline,
                 title = stringResource(R.string.settings_recycle_bin_title),
                 subtitle = stringResource(R.string.settings_recycle_bin_desc),
-                badgeText = if (trashedCount > 0) "$trashedCount item${if (trashedCount == 1) "" else "s"}" else "Empty",
+                badgeText = if (trashedCount > 0) "Elementy: $trashedCount" else "Pusty",
                 badgeHighlighted = trashedCount > 0,
                 testTag = "settings_recycle_bin_row",
                 onClick = onOpenRecycleBin
             )
         }
 
-        // 3. Storage & Scanning
+        // 3. Pamięć i skanowanie
         SettingsSectionCard(
             title = stringResource(R.string.settings_section_storage_scanning),
             icon = Icons.Filled.Radar
         ) {
             val accessStatusTitle = when {
                 mediaStorageAccess == MediaStorageAccess.FULL || hasPhoneStorageConnected ->
-                    "Full phone storage access"
+                    "Pełny dostęp do pamięci telefonu"
                 mediaStorageAccess == MediaStorageAccess.PARTIAL ->
-                    "Limited photo & video access"
+                    "Ograniczony dostęp do zdjęć i filmów"
                 hasDefaultCameraConnected ->
-                    "Connected folders active"
+                    "Aktywne połączone foldery"
                 else ->
-                    "Storage permission needed"
+                    "Wymagane uprawnienie do pamięci"
             }
             val totalItems = photoCount + videoCount
             val sizeLabel = if (totalSizeBytes > 0L) Formatters.formatFileSize(totalSizeBytes) else "0 B"
             val accessBadgeText = when {
-                mediaStorageAccess == MediaStorageAccess.FULL || hasPhoneStorageConnected -> "Full Access"
-                mediaStorageAccess == MediaStorageAccess.PARTIAL -> "Limited"
-                hasDefaultCameraConnected -> "Folders"
-                else -> "Action Needed"
+                mediaStorageAccess == MediaStorageAccess.FULL || hasPhoneStorageConnected -> "Pełny dostęp"
+                mediaStorageAccess == MediaStorageAccess.PARTIAL -> "Ograniczony"
+                hasDefaultCameraConnected -> "Foldery"
+                else -> "Wymaga akcji"
             }
 
             Surface(
@@ -639,7 +638,7 @@ private fun LoggerSettingsTab(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "$totalItems items ($photoCount photos, $videoCount videos) • $foldersCount folders • $sizeLabel",
+                                text = "Elementy: $totalItems (zdjęcia: $photoCount, filmy: $videoCount) • foldery: $foldersCount • $sizeLabel",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -681,7 +680,7 @@ private fun LoggerSettingsTab(
                             Text(
                                 text = stringResource(
                                     R.string.scanning_in_progress,
-                                    scanProgress.currentFolder.ifBlank { "Phone Storage" }
+                                    scanProgress.currentFolder.ifBlank { "Pamięć telefonu" }
                                 ),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.primary
@@ -692,7 +691,7 @@ private fun LoggerSettingsTab(
                     if (!scanProgress.isScanning && scanProgress.lastScanTimestampMillis > 0L) {
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Last scan checked ${scanProgress.foldersScanned} folder(s) in ${scanProgress.lastScanDurationMs} ms",
+                            text = "Ostatnie skanowanie sprawdziło foldery (${scanProgress.foldersScanned}) w ${scanProgress.lastScanDurationMs} ms",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -739,7 +738,7 @@ private fun LoggerSettingsTab(
                                     modifier = Modifier.size(17.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Allow All", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text("Zezwól na wszystkie", maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             OutlinedButton(
                                 onClick = onOpenAppPermissions,
@@ -807,7 +806,7 @@ private fun LoggerSettingsTab(
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(5.dp))
-                    Text("Scan", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("Skanuj", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
 
                 OutlinedButton(
@@ -824,7 +823,7 @@ private fun LoggerSettingsTab(
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(5.dp))
-                    Text("Add Folder", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("Dodaj folder", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
 
                 OutlinedButton(
@@ -841,7 +840,7 @@ private fun LoggerSettingsTab(
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(5.dp))
-                    Text("Import", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("Importuj", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
 
@@ -886,9 +885,9 @@ private fun LoggerSettingsTab(
                             )
                             Text(
                                 text = if (root.isPermissionValid) {
-                                    if (root.isDefaultCamera) "Default camera folder • Active" else "Connected folder • Active"
+                                    if (root.isDefaultCamera) "Domyślny folder aparatu • Aktywny" else "Połączony folder • Aktywny"
                                 } else {
-                                    "Permission revoked • Reconnect"
+                                    "Cofnięto uprawnienie • Połącz ponownie"
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -926,7 +925,7 @@ private fun LoggerSettingsTab(
             SettingsRowDivider()
 
             val smartQualitySubtitle = if (smartQualityFilter && filteredLowQualityCount > 0) {
-                "${stringResource(R.string.scanner_smart_quality_desc)} ($filteredLowQualityCount skipped)"
+                "${stringResource(R.string.scanner_smart_quality_desc)} (pominięto: $filteredLowQualityCount)"
             } else {
                 stringResource(R.string.scanner_smart_quality_desc)
             }
@@ -982,7 +981,7 @@ private fun LoggerSettingsTab(
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = if (rootStatus.status == RootAccessStatus.CHECKING) {
-                                    "Checking…"
+                                    "Sprawdzanie…"
                                 } else {
                                     stringResource(R.string.root_fm_test_action)
                                 },
@@ -1016,7 +1015,7 @@ private fun LoggerSettingsTab(
             }
         }
 
-        // 4. Google Photos & Sync
+        // 4. Zdjęcia Google i synchronizacja
         SettingsSectionCard(
             title = stringResource(R.string.settings_section_google_photos),
             icon = if (isGooglePhotosInstalled) Icons.Filled.CloudDone else Icons.Filled.CloudQueue
@@ -1036,17 +1035,17 @@ private fun LoggerSettingsTab(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = if (isGooglePhotosInstalled) {
-                                "Google Photos connected"
+                                "Połączono ze Zdjęciami Google"
                             } else {
-                                "System Cloud Picker mode"
+                                "Tryb systemowego selektora chmury"
                             },
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "${googlePhotosSyncSummary.backedUpLocalCount + googlePhotosCount} synced  •  " +
-                                "${googlePhotosSyncSummary.pendingUploadCount} pending  •  " +
-                                "${googlePhotosSyncSummary.upgradesAvailableCount} upgrades",
+                            text = "Zsynchronizowane: ${googlePhotosSyncSummary.backedUpLocalCount + googlePhotosCount}  •  " +
+                                "Oczekujące: ${googlePhotosSyncSummary.pendingUploadCount}  •  " +
+                                "Wyższa jakość: ${googlePhotosSyncSummary.upgradesAvailableCount}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -1106,7 +1105,7 @@ private fun LoggerSettingsTab(
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(5.dp))
-                    Text("Import", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("Importuj", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
 
                 FilledTonalButton(
@@ -1145,7 +1144,7 @@ private fun LoggerSettingsTab(
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(5.dp))
-                        Text("Access", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("Dostęp", maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -1260,8 +1259,7 @@ private fun LoggerSettingsTab(
                 }
             }
         }
-
-        // 5. Diagnostics & Developer
+        // 5. Diagnostyka i narzędzia deweloperskie
         SettingsSectionCard(
             title = stringResource(R.string.settings_section_diagnostics),
             icon = Icons.Filled.Terminal
@@ -1271,7 +1269,7 @@ private fun LoggerSettingsTab(
                 title = stringResource(R.string.settings_logger_enabled),
                 subtitle = if (loggerConfig.enabled) {
                     val fileNote = if (logFileSizeBytes > 0L) " • ${Formatters.formatFileSize(logFileSizeBytes)}" else ""
-                    "${loggerConfig.minLevel.label} level • $totalEntries entries$fileNote"
+                    "Poziom: ${loggerConfig.minLevel.label} • wpisy: $totalEntries$fileNote"
                 } else {
                     stringResource(R.string.settings_logger_enabled_desc)
                 },
@@ -1287,7 +1285,7 @@ private fun LoggerSettingsTab(
             SettingsNavigationRow(
                 icon = Icons.Filled.Terminal,
                 title = stringResource(R.string.action_view_logs),
-                subtitle = "Filter, search, copy, or export diagnostic logs",
+                subtitle = "Filtruj, wyszukuj, kopiuj lub eksportuj logi diagnostyczne",
                 badgeText = "$totalEntries",
                 badgeHighlighted = false,
                 testTag = "settings_open_live_logs_button",
@@ -1419,7 +1417,7 @@ private fun LoggerSettingsTab(
                     )
 
                     Text(
-                        text = "${stringResource(R.string.settings_logger_buffer)} ($totalEntries stored)",
+                        text = "${stringResource(R.string.settings_logger_buffer)} (zapisano: $totalEntries)",
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -1558,7 +1556,7 @@ private fun LoggerSettingsTab(
             }
         }
 
-        // 6. About
+        // 6. O aplikacji
         SettingsSectionCard(
             title = stringResource(R.string.settings_section_about),
             icon = Icons.Filled.Info
@@ -1620,14 +1618,14 @@ private fun LiveLogsTab(
                 shape = RoundedCornerShape(14.dp)
             ) {
                 Text(
-                    text = "App logger is currently paused. Re-enable it in the Settings tab to capture new events.",
+                    text = "Rejestrator aplikacji jest obecnie wstrzymany. Włącz go ponownie w zakładce Ustawienia, aby zapisywać nowe zdarzenia.",
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
                 )
             }
         }
 
-        // Search input
+        // Pole wyszukiwania
         OutlinedTextField(
             value = searchQuery,
             onValueChange = { searchQuery = it },
@@ -1664,7 +1662,7 @@ private fun LiveLogsTab(
                 .testTag("logs_search_input")
         )
 
-        // Severity filter row
+        // Wiersz filtrowania poziomu logów
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -1675,7 +1673,7 @@ private fun LiveLogsTab(
             FilterChip(
                 selected = selectedLevel == null,
                 onClick = { selectedLevel = null },
-                label = { Text("All (${entries.size})") },
+                label = { Text("Wszystkie (${entries.size})") },
                 modifier = Modifier.testTag("logs_filter_level_all")
             )
             AppLogLevel.entries.asReversed().forEach { level ->
@@ -1689,7 +1687,7 @@ private fun LiveLogsTab(
             }
         }
 
-        // Category filter row
+        // Wiersz filtrowania kategorii
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -1700,7 +1698,7 @@ private fun LiveLogsTab(
             FilterChip(
                 selected = selectedCategory == null,
                 onClick = { selectedCategory = null },
-                label = { Text("All Modules") },
+                label = { Text("Wszystkie moduły") },
                 modifier = Modifier.testTag("logs_filter_cat_all")
             )
             AppLogCategory.entries.forEach { cat ->
@@ -1760,7 +1758,7 @@ private fun LiveLogsTab(
             }
         }
 
-        // Bottom Quick Action Strip
+        // Dolny pasek szybkich akcji
         Surface(
             color = MaterialTheme.colorScheme.surfaceContainer,
             tonalElevation = 4.dp,
@@ -1804,7 +1802,7 @@ private fun LiveLogsTab(
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Export", maxLines = 1)
+                    Text("Eksportuj", maxLines = 1)
                 }
 
                 IconButton(
