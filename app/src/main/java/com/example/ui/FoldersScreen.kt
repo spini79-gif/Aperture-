@@ -209,12 +209,12 @@ private fun OnDeviceHeaderRow(
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "On this device",
+                text = "Na tym urządzeniu",
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.onBackground
             )
             Text(
-                text = "Camera first  •  $folderCount folder${if (folderCount == 1) "" else "s"} newest to oldest",
+                text = "Aparat na górze  •  foldery: $folderCount (od najnowszych)",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -388,7 +388,7 @@ private fun FolderGridCard(
                         .padding(10.dp)
                 ) {
                     Text(
-                        text = "Camera",
+                        text = "Aparat",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp)
@@ -432,7 +432,7 @@ private fun FolderGridCard(
                     if (isSelected) {
                         Icon(
                             imageVector = Icons.Filled.Check,
-                            contentDescription = "Selected",
+                            contentDescription = "Zaznaczono",
                             tint = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.size(16.dp)
                         )
@@ -473,7 +473,7 @@ private fun FolderGridCard(
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Videocam,
-                        contentDescription = "Contains videos",
+                        contentDescription = "Zawiera filmy",
                         tint = Color.White,
                         modifier = Modifier
                             .padding(horizontal = 7.dp, vertical = 4.dp)
@@ -494,7 +494,7 @@ private fun FolderGridCard(
         )
         Text(
             text = buildString {
-                append("${folder.photoCount} item${if (folder.photoCount == 1) "" else "s"}")
+                append("${folder.photoCount} elem.")
                 if (dateLabel != null) {
                     append("  •  $dateLabel")
                 } else {
@@ -641,7 +641,7 @@ private fun FolderListRow(
                 if (isSelected) {
                     Icon(
                         imageVector = Icons.Filled.Check,
-                        contentDescription = "Selected",
+                        contentDescription = "Zaznaczono",
                         tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(15.dp)
                     )
@@ -704,7 +704,7 @@ internal fun FolderFileOperationsSheet(
         ) {
             Text(
                 text = singleFolder?.name
-                    ?: "${targetFolders.size} folders selected",
+                    ?: "Zaznaczone foldery: ${targetFolders.size}",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
@@ -730,9 +730,9 @@ internal fun FolderFileOperationsSheet(
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = buildString {
-                append("$totalItemCount item${if (totalItemCount == 1) "" else "s"}")
+                append("$totalItemCount elem.")
                 if (totalVideoCount > 0) {
-                    append(" ($totalVideoCount video${if (totalVideoCount == 1) "" else "s"})")
+                    append(" (w tym filmy: $totalVideoCount)")
                 }
                 if (totalSizeBytes > 0L) {
                     append("  •  ")
@@ -754,7 +754,7 @@ internal fun FolderFileOperationsSheet(
                 FolderActionSheetRow(
                     icon = Icons.Filled.Checklist,
                     title = stringResource(R.string.action_select_items_in_folder),
-                    subtitle = "Open folder with all items selected",
+                    subtitle = "Otwórz folder ze wszystkimi zaznaczonymi elementami",
                     onClick = { onSelectItemsInSingle(singleFolder) },
                     testTag = "sheet_folder_op_select_items"
                 )
@@ -763,14 +763,14 @@ internal fun FolderFileOperationsSheet(
                 FolderActionSheetRow(
                     icon = Icons.Filled.ContentCopy,
                     title = stringResource(R.string.action_copy_to),
-                    subtitle = "Keep originals and copy folder media into another folder",
+                    subtitle = "Zachowaj oryginały i skopiuj zawartość do innego folderu",
                     onClick = onCopyTo,
                     testTag = "sheet_folder_op_copy_to"
                 )
                 FolderActionSheetRow(
                     icon = Icons.AutoMirrored.Filled.DriveFileMove,
                     title = stringResource(R.string.action_move_to),
-                    subtitle = "Transfer folder media into another existing or new folder",
+                    subtitle = "Przenieś zawartość folderu do istniejącego lub nowego folderu",
                     onClick = onMoveTo,
                     testTag = "sheet_folder_op_move_to"
                 )
@@ -778,7 +778,7 @@ internal fun FolderFileOperationsSheet(
                     FolderActionSheetRow(
                         icon = Icons.Filled.DriveFileRenameOutline,
                         title = stringResource(R.string.action_rename_folder),
-                        subtitle = "Move all media into a renamed sibling folder",
+                        subtitle = "Przenieś multimedia do folderu pod nową nazwą",
                         onClick = { onRenameSingle(singleFolder) },
                         testTag = "sheet_folder_op_rename"
                     )
@@ -792,9 +792,9 @@ internal fun FolderFileOperationsSheet(
                             stringResource(R.string.action_print_photos, printablePhotoCount)
                         },
                         subtitle = if (printablePhotoCount == 1) {
-                            "Send photo to Android print service"
+                            "Wyślij zdjęcie do usługi drukowania Androida"
                         } else {
-                            "Print $printablePhotoCount photos as a multi-page document"
+                            "Drukuj zdjęcia ($printablePhotoCount) jako dokument wielostronicowy"
                         },
                         onClick = onPrintPhotos,
                         testTag = "sheet_folder_op_print"
@@ -803,21 +803,25 @@ internal fun FolderFileOperationsSheet(
                 FolderActionSheetRow(
                     icon = Icons.Filled.Share,
                     title = stringResource(R.string.action_share),
-                    subtitle = "Share photos & videos from ${if (singleFolder != null) "this folder" else "selected folders"}",
+                    subtitle = if (singleFolder != null) {
+                        "Udostępnij zdjęcia i filmy z tego folderu"
+                    } else {
+                        "Udostępnij zdjęcia i filmy z zaznaczonych folderów"
+                    },
                     onClick = onShareAll,
                     testTag = "sheet_folder_op_share"
                 )
                 FolderActionSheetRow(
                     icon = Icons.Filled.Lock,
                     title = stringResource(R.string.action_move_to_vault),
-                    subtitle = "Hide folder media inside Locked Folder",
+                    subtitle = "Ukryj zawartość folderu w Zablokowanym folderze",
                     onClick = onLockAll,
                     testTag = "sheet_folder_op_lock"
                 )
                 FolderActionSheetRow(
                     icon = Icons.Filled.CloudUpload,
                     title = stringResource(R.string.action_export_google_photos),
-                    subtitle = "Back up folder media to Google Photos",
+                    subtitle = "Utwórz kopię zapasową folderu w Zdjęciach Google",
                     onClick = onExportGooglePhotos,
                     testTag = "sheet_folder_op_export_google"
                 )
@@ -828,14 +832,14 @@ internal fun FolderFileOperationsSheet(
                 FolderActionSheetRow(
                     icon = Icons.Filled.DeleteOutline,
                     title = stringResource(R.string.action_move_to_bin),
-                    subtitle = "Recoverable from Recycle Bin for 30 days",
+                    subtitle = "Możliwość przywrócenia z Kosza przez 30 dni",
                     onClick = onMoveToBin,
                     testTag = "sheet_folder_op_trash"
                 )
                 FolderActionSheetRow(
                     icon = Icons.Filled.DeleteForever,
                     title = stringResource(R.string.action_delete_permanently_short),
-                    subtitle = "Erase media immediately without Recycle Bin",
+                    subtitle = "Usuń multimedia od razu bez przenoszenia do Kosza",
                     isDestructive = true,
                     onClick = onDeletePermanently,
                     testTag = "sheet_folder_op_delete_permanently"
@@ -847,7 +851,7 @@ internal fun FolderFileOperationsSheet(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "This folder currently has no indexed photos or videos.",
+                        text = "Ten folder nie zawiera obecnie żadnych zaindeksowanych zdjęć ani filmów.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(16.dp)
@@ -965,7 +969,7 @@ internal fun RenameFolderDialog(
                 )
                 if (previewPath != null) {
                     Text(
-                        text = "New path: $previewPath",
+                        text = "Nowa ścieżka: $previewPath",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
