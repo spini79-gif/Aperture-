@@ -151,7 +151,7 @@ fun RecycleBinOverlay(
                         Column {
                             Text(
                                 text = if (isSelectionMode) {
-                                    "${selectedItems.size} selected"
+                                    "Zaznaczono: ${selectedItems.size}"
                                 } else {
                                     stringResource(R.string.recycle_bin_title)
                                 },
@@ -160,7 +160,7 @@ fun RecycleBinOverlay(
                             if (trashedItems.isNotEmpty() && !isSelectionMode) {
                                 val totalBytes = trashedItems.sumOf { it.sizeBytes }
                                 Text(
-                                    text = "${trashedItems.size} item${if (trashedItems.size == 1) "" else "s"} • ${Formatters.formatFileSize(totalBytes)}",
+                                    text = "Elementy: ${trashedItems.size} • ${Formatters.formatFileSize(totalBytes)}",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -440,9 +440,9 @@ fun RecycleBinOverlay(
                                     )
                                     Text(
                                         text = if (item.durationMillis > 0L) {
-                                            "Video • ${Formatters.formatDuration(item.durationMillis)}"
+                                            "Wideo • ${Formatters.formatDuration(item.durationMillis)}"
                                         } else {
-                                            "Video"
+                                            "Wideo"
                                         },
                                         style = MaterialTheme.typography.labelSmall,
                                         color = Color.White
@@ -471,7 +471,7 @@ fun RecycleBinOverlay(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = "${item.remainingRetentionDays()} day(s) remaining before permanent deletion",
+                        text = "Pozostało dni do trwałego usunięcia: ${item.remainingRetentionDays()}",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(top = 4.dp)
@@ -641,7 +641,7 @@ private fun TrashedItemCell(
                 .padding(6.dp)
         ) {
             Text(
-                text = "${daysLeft}d",
+                text = "${daysLeft} dni",
                 style = MaterialTheme.typography.labelSmall,
                 color = Color.White,
                 modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
@@ -658,7 +658,7 @@ private fun TrashedItemCell(
             ) {
                 Icon(
                     imageVector = Icons.Filled.Videocam,
-                    contentDescription = "Video",
+                    contentDescription = "Wideo",
                     tint = Color.White,
                     modifier = Modifier
                         .padding(4.dp)
@@ -683,7 +683,7 @@ private fun TrashedItemCell(
                 if (selected) {
                     Icon(
                         imageVector = Icons.Filled.Check,
-                        contentDescription = "Selected",
+                        contentDescription = "Zaznaczono",
                         tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(14.dp)
                     )
