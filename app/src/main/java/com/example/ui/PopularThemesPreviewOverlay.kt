@@ -171,7 +171,7 @@ fun PopularThemesPreviewOverlay(
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = if (autoCycleEnabled) "Pause" else "Auto",
+                            text = if (autoCycleEnabled) "Pauza" else "Auto",
                             style = MaterialTheme.typography.labelMedium
                         )
                     }
@@ -194,7 +194,7 @@ fun PopularThemesPreviewOverlay(
                     .padding(bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                // Quick 5-theme selector strip
+                // Pasek szybkiego wyboru 5 motywów
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier
@@ -254,7 +254,7 @@ fun PopularThemesPreviewOverlay(
                                 if (active) {
                                     Icon(
                                         imageVector = Icons.Filled.Check,
-                                        contentDescription = "Active theme",
+                                        contentDescription = "Aktywny motyw",
                                         tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(14.dp)
                                     )
@@ -264,7 +264,7 @@ fun PopularThemesPreviewOverlay(
                     }
                 }
 
-                // Live Interactive Pager showing each of the 5 themes rendered inside its REAL ApertureTheme
+                // Interaktywny pager pokazujący każdy z 5 motywów w prawdziwym ApertureTheme
                 HorizontalPager(
                     state = pagerState,
                     contentPadding = PaddingValues(horizontal = 24.dp),
@@ -284,7 +284,7 @@ fun PopularThemesPreviewOverlay(
                     )
                 }
 
-                // Focused theme details, Material 3 palette tokens & action buttons
+                // Szczegóły wybranego motywu, tokeny palety Material 3 i przyciski akcji
                 Surface(
                     shape = MaterialTheme.shapes.large,
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -303,7 +303,7 @@ fun PopularThemesPreviewOverlay(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "${pagerState.currentPage + 1} of ${themes.size}  •  ${focusedTheme.name}",
+                                    text = "${pagerState.currentPage + 1} z ${themes.size}  •  ${focusedTheme.name}",
                                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
@@ -328,7 +328,7 @@ fun PopularThemesPreviewOverlay(
                             }
                         }
 
-                        // Live Material 3 token swatches for the focused theme
+                        // Podgląd próbek tokenów Material 3 dla wybranego motywu
                         ApertureTheme(themeConfig = focusedTheme.config) {
                             ThemeTokenSwatchesRow()
                         }
@@ -358,9 +358,9 @@ fun PopularThemesPreviewOverlay(
                                 }
                                 Text(
                                     text = if (isFocusedThemeActive) {
-                                        "Active Theme"
+                                        "Aktywny motyw"
                                     } else {
-                                        "Apply ${focusedTheme.name}"
+                                        "Zastosuj ${focusedTheme.name}"
                                     },
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -384,7 +384,7 @@ fun PopularThemesPreviewOverlay(
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Tune")
+                                Text("Dostosuj")
                             }
                         }
                     }
@@ -393,7 +393,6 @@ fun PopularThemesPreviewOverlay(
         }
     }
 }
-
 @Composable
 private fun LiveMiniApertureThemeCard(
     item: PopularThemeShowcaseItem,
@@ -403,8 +402,8 @@ private fun LiveMiniApertureThemeCard(
     onApply: () -> Unit
 ) {
     val context = LocalContext.current
-    // Wrap the ENTIRE mini preview card in the real ApertureTheme so every surface,
-    // tonal container, accent, shape radius, and contrast ratio is 100% authentic M3!
+    // Opakowujemy CAŁĄ minikartę podglądu w prawdziwy ApertureTheme, aby każda powierzchnia,
+    // kontener tonalny, akcent, zaokrąglenie i kontrast były w 100% zgodne z M3!
     ApertureTheme(themeConfig = item.config) {
         Surface(
             onClick = onApply,
@@ -429,7 +428,7 @@ private fun LiveMiniApertureThemeCard(
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                // Mini M3 Top App Bar
+                // Mini górny pasek aplikacji M3
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -483,25 +482,25 @@ private fun LiveMiniApertureThemeCard(
                     }
                 }
 
-                // Mini Collections Carousel Row
+                // Mini wiersz karuzeli kolekcji
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "Collections",
+                        text = "Kolekcje",
                         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
                         color = MaterialTheme.colorScheme.onBackground
                     )
                     Text(
-                        text = "See all",
+                        text = "Zobacz wszystko",
                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
 
-                val folderLabels = listOf("Camera", "Alps Trip", "May 2026")
+                val folderLabels = listOf("Aparat", "Wyjazd w Alpy", "Maj 2026")
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -559,9 +558,9 @@ private fun LiveMiniApertureThemeCard(
                     }
                 }
 
-                // Mini Grouped Photo Timeline Grid
+                // Mini pogrupowana siatka osi czasu zdjęć
                 Text(
-                    text = "Today",
+                    text = "Dzisiaj",
                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.onBackground
                 )
@@ -605,7 +604,7 @@ private fun LiveMiniApertureThemeCard(
                     }
                 }
 
-                // Mini Floating 5-level Zoom HUD Pill
+                // Mini pływająca pigułka 5-poziomowego przybliżenia HUD
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier.fillMaxWidth()
@@ -620,7 +619,7 @@ private fun LiveMiniApertureThemeCard(
                             horizontalArrangement = Arrangement.spacedBy(3.dp),
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp)
                         ) {
-                            listOf("1D", "Day", "Week", "Month", "1Y").forEachIndexed { idx, label ->
+                            listOf("1D", "Dzień", "Tydzień", "Miesiąc", "1R").forEachIndexed { idx, label ->
                                 val isCurrent = idx == 2
                                 Surface(
                                     shape = RoundedCornerShape(50),
@@ -649,7 +648,7 @@ private fun LiveMiniApertureThemeCard(
                     }
                 }
 
-                // Mini M3 Bottom Pill Navigation Dock
+                // Mini dolny pasek nawigacji M3 w kształcie pigułek
                 Surface(
                     shape = MaterialTheme.shapes.large,
                     color = MaterialTheme.colorScheme.surfaceContainer,
@@ -678,7 +677,7 @@ private fun LiveMiniApertureThemeCard(
                                 )
                                 Spacer(modifier = Modifier.width(3.dp))
                                 Text(
-                                    text = "Photos",
+                                    text = "Zdjęcia",
                                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                                     maxLines = 1
@@ -688,19 +687,19 @@ private fun LiveMiniApertureThemeCard(
 
                         MiniDockPill(
                             icon = Icons.Filled.Folder,
-                            label = "Albums",
+                            label = "Albumy",
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.weight(1f)
                         )
                         MiniDockPill(
                             icon = Icons.Filled.Lock,
-                            label = "Lock",
+                            label = "Blokada",
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.weight(0.85f)
                         )
                         MiniDockPill(
                             icon = Icons.Filled.DeleteOutline,
-                            label = "Bin",
+                            label = "Kosz",
                             tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.weight(0.8f)
                         )
@@ -764,11 +763,11 @@ private fun MiniDockPill(
 @Composable
 private fun ThemeTokenSwatchesRow() {
     val swatches = listOf(
-        "Primary" to MaterialTheme.colorScheme.primary,
-        "Container" to MaterialTheme.colorScheme.primaryContainer,
-        "Secondary" to MaterialTheme.colorScheme.secondaryContainer,
-        "Surface" to MaterialTheme.colorScheme.surfaceContainerHigh,
-        "Canvas" to MaterialTheme.colorScheme.background
+        "Główny" to MaterialTheme.colorScheme.primary,
+        "Kontener" to MaterialTheme.colorScheme.primaryContainer,
+        "Drugorzędny" to MaterialTheme.colorScheme.secondaryContainer,
+        "Powierzchnia" to MaterialTheme.colorScheme.surfaceContainerHigh,
+        "Tło" to MaterialTheme.colorScheme.background
     )
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -805,9 +804,9 @@ private fun ThemeTokenSwatchesRow() {
 }
 
 /**
- * Compact, interactive 5-theme picker embedded directly in Settings -> Appearance and Theme Studio.
- * Each card renders in its own real [ApertureTheme] so users see exact surfaces, accents,
- * and corner geometry before tapping to apply immediately.
+ * Kompaktowy, interaktywny selektor 5 motywów osadzony bezpośrednio w Ustawienia -> Wygląd oraz Studiu motywów.
+ * Każda karta renderuje się w własnym, prawdziwym [ApertureTheme], dzięki czemu użytkownik widzi dokładne
+ * powierzchnie, akcenty i zaokrąglenia przed dotknięciem, aby od razu je zastosować.
  */
 @Composable
 fun PopularThemesSettingsStrip(
@@ -840,7 +839,7 @@ fun PopularThemesSettingsStrip(
                     modifier = Modifier.testTag("settings_popular_themes_full_preview_pill")
                 ) {
                     Text(
-                        text = "Full preview",
+                        text = "Pełny podgląd",
                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
@@ -880,7 +879,7 @@ fun PopularThemesSettingsStrip(
                             modifier = Modifier.padding(10.dp),
                             verticalArrangement = Arrangement.spacedBy(7.dp)
                         ) {
-                            // Mini header + active checkmark
+                            // Mini nagłówek + znacznik aktywnego motywu
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -911,7 +910,7 @@ fun PopularThemesSettingsStrip(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Filled.Check,
-                                            contentDescription = "Active theme",
+                                            contentDescription = "Aktywny motyw",
                                             tint = MaterialTheme.colorScheme.onPrimary,
                                             modifier = Modifier.size(12.dp)
                                         )
@@ -919,7 +918,7 @@ fun PopularThemesSettingsStrip(
                                 }
                             }
 
-                            // Miniature 3-tile gallery swatch
+                            // Miniaturowa próbka 3 kafelków galerii
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                                 modifier = Modifier.fillMaxWidth()
@@ -947,7 +946,7 @@ fun PopularThemesSettingsStrip(
                                 )
                             }
 
-                            // Mini M3 dock strip
+                            // Mini pasek dokujący M3
                             Surface(
                                 shape = MaterialTheme.shapes.medium,
                                 color = MaterialTheme.colorScheme.surfaceContainer,
@@ -981,7 +980,7 @@ fun PopularThemesSettingsStrip(
                                 }
                             }
 
-                            // Theme name
+                            // Nazwa motywu
                             Text(
                                 text = item.name,
                                 style = MaterialTheme.typography.labelMedium.copy(
@@ -998,4 +997,5 @@ fun PopularThemesSettingsStrip(
         }
     }
 }
+
 
